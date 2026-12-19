@@ -1,0 +1,3492 @@
+/* ==========================================================================
+   Nyaa.si Glassmorphism UI Redesign (Nyaa Glass v4) - Master Stylesheet
+   Inspired by Apple visionOS, macOS Sonoma & Linear Frosted Crystal Aesthetics.
+   Scoped cleanly under html.nyaa-glass-active to preserve full reversibility.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Design Tokens & Volumetric Lighting Glass Palettes
+   -------------------------------------------------------------------------- */
+html.nyaa-glass-active {
+  /* Core Typography & Geometry */
+  --ng-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", "Segoe UI", Roboto, system-ui, sans-serif;
+  --ng-font-mono: "SF Mono", "JetBrains Mono", "Fira Code", Menlo, Monaco, Consolas, monospace;
+
+  --ng-radius-xl: 20px;
+  --ng-radius-lg: 16px;
+  --ng-radius-md: 12px;
+  --ng-radius-sm: 9px;
+  --ng-radius-xs: 7px;
+  --ng-radius-pill: 9999px;
+
+  /* Configurable Intensity & Blur Tokens (overridden dynamically by content.js) */
+  --ng-glass-alpha: 0.20;
+  --ng-glass-alpha-strong: 0.34;
+  --ng-glass-alpha-soft: 0.14;
+  --ng-blur-lg: 24px;
+  --ng-blur-md: 20px;
+  --ng-blur-sm: 12px;
+
+  /* Silky Spring & Liquid Motion Tokens (Ultra-Smooth 120fps Physics) */
+  --ng-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ng-ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+  --ng-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ng-ease-elastic: cubic-bezier(0.25, 1.4, 0.5, 1);
+  --ng-ease-out: cubic-bezier(0.0, 0.0, 0.2, 1);
+  --ng-duration-fast: 200ms;
+  --ng-duration: 280ms;
+  --ng-duration-slow: 440ms;
+
+  /* Default Theme: Midnight Glass (Deep Obsidian Canvas + Studio Moonlight & Ice-Sapphire Spotlight) */
+  --ng-bg-base: #060911;
+  --ng-bg-secondary: #0b111e;
+  --ng-bg-mesh:
+    radial-gradient(ellipse 48% 36% at 14% 9%, rgba(186, 230, 253, 0.22) 0%, rgba(56, 189, 248, 0.07) 46%, transparent 72%),
+    radial-gradient(ellipse 46% 38% at 86% 15%, rgba(199, 210, 254, 0.18) 0%, rgba(129, 140, 248, 0.06) 46%, transparent 70%),
+    radial-gradient(ellipse 52% 40% at 78% 84%, rgba(125, 211, 252, 0.14) 0%, transparent 70%),
+    linear-gradient(160deg, #05070e 0%, #0a101d 50%, #060810 100%);
+
+  --ng-orb-1: rgba(186, 230, 253, 0.28);
+  --ng-orb-2: rgba(165, 180, 252, 0.22);
+  --ng-orb-3: rgba(125, 211, 252, 0.16);
+  --ng-orb-4: rgba(241, 245, 249, 0.14);
+  --ng-beam-color-1: rgba(226, 232, 240, 0.13);
+  --ng-beam-color-2: rgba(125, 211, 252, 0.10);
+  --ng-grid-line: rgba(255, 255, 255, 0.042);
+
+  --ng-surface-rgb: 12, 16, 26;
+  --ng-surface-elevated-rgb: 16, 22, 34;
+  --ng-surface-input-rgb: 7, 10, 16;
+
+  /* Physical Frosted Crystal Fill: Pure crystal luminescence over smoked quartz */
+  --ng-surface:
+    linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.16) 0%,
+      rgba(255, 255, 255, 0.05) 26%,
+      rgba(var(--ng-surface-rgb), var(--ng-glass-alpha)) 65%,
+      rgba(255, 255, 255, 0.07) 100%
+    );
+  --ng-surface-strong:
+    linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.20) 0%,
+      rgba(255, 255, 255, 0.07) 30%,
+      rgba(var(--ng-surface-elevated-rgb), var(--ng-glass-alpha-strong)) 70%,
+      rgba(255, 255, 255, 0.08) 100%
+    );
+  --ng-surface-soft:
+    linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.13) 0%,
+      rgba(var(--ng-surface-rgb), var(--ng-glass-alpha-soft)) 100%
+    );
+  --ng-surface-input: rgba(var(--ng-surface-input-rgb), 0.34);
+  --ng-surface-hover: rgba(255, 255, 255, 0.09);
+  --ng-surface-active: rgba(255, 255, 255, 0.14);
+
+  /* Specular 3D Fresnel Glass Rim Lighting */
+  --ng-border: rgba(255, 255, 255, 0.13);
+  --ng-border-top: rgba(255, 255, 255, 0.32);
+  --ng-border-left: rgba(255, 255, 255, 0.20);
+  --ng-border-strong: rgba(255, 255, 255, 0.26);
+  --ng-border-subtle: rgba(255, 255, 255, 0.065);
+  --ng-inner-highlight:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.30),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.05),
+    inset 0 24px 48px -18px rgba(255, 255, 255, 0.06);
+
+  --ng-text-primary: #f8fafc;
+  --ng-text-secondary: #cbd5e1;
+  --ng-text-muted: #94a3b8;
+  --ng-text-subtle: #64748b;
+
+  /* Muted, Sophisticated Ice-Quartz Accent */
+  --ng-accent: #7dd3fc;
+  --ng-accent-rgb: 125, 211, 252;
+  --ng-accent-secondary: #bae6fd;
+  --ng-accent-contrast: #081420;
+  --ng-link: #e2e8f0;
+  --ng-link-hover: #bae6fd;
+
+  --ng-shadow-sm:
+    0 10px 26px -6px rgba(0, 0, 0, 0.50),
+    0 2px 6px -1px rgba(0, 0, 0, 0.30),
+    var(--ng-inner-highlight);
+  --ng-shadow-md:
+    0 24px 56px -12px rgba(0, 0, 0, 0.62),
+    0 8px 22px -4px rgba(0, 0, 0, 0.38),
+    var(--ng-inner-highlight);
+  --ng-shadow-lg:
+    0 32px 68px -14px rgba(0, 0, 0, 0.72),
+    0 12px 28px -6px rgba(0, 0, 0, 0.48),
+    var(--ng-inner-highlight);
+
+  /* Ultra-Subtle Left-Edge Status Glows (Preserves Pure Glass Table Surface) */
+  --ng-trusted-bg: linear-gradient(90deg, rgba(110, 231, 183, 0.085) 0%, rgba(110, 231, 183, 0.02) 20%, transparent 48%);
+  --ng-trusted-hover: linear-gradient(90deg, rgba(110, 231, 183, 0.14) 0%, rgba(255, 255, 255, 0.08) 38%, rgba(255, 255, 255, 0.045) 100%);
+  --ng-trusted-border: rgba(110, 231, 183, 0.78);
+  --ng-trusted-text: #86efac;
+
+  --ng-remake-bg: linear-gradient(90deg, rgba(253, 164, 175, 0.085) 0%, rgba(253, 164, 175, 0.02) 20%, transparent 48%);
+  --ng-remake-hover: linear-gradient(90deg, rgba(253, 164, 175, 0.14) 0%, rgba(255, 255, 255, 0.08) 38%, rgba(255, 255, 255, 0.045) 100%);
+  --ng-remake-border: rgba(253, 164, 175, 0.78);
+  --ng-remake-text: #fda4af;
+
+  --ng-batch-bg: linear-gradient(90deg, rgba(253, 224, 71, 0.08) 0%, rgba(253, 224, 71, 0.02) 20%, transparent 48%);
+  --ng-batch-hover: linear-gradient(90deg, rgba(253, 224, 71, 0.13) 0%, rgba(255, 255, 255, 0.08) 38%, rgba(255, 255, 255, 0.045) 100%);
+  --ng-batch-border: rgba(253, 224, 71, 0.75);
+  --ng-batch-text: #fde68a;
+
+  /* Muted Luxury Pastel Metrics */
+  --ng-seeders-text: #86efac;
+  --ng-leechers-text: #fda4af;
+  --ng-completed-text: #94a3b8;
+
+  background-color: var(--ng-bg-base) !important;
+  color-scheme: dark;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+html.nyaa-glass-active *,
+html.nyaa-glass-active *::before,
+html.nyaa-glass-active *::after {
+  box-sizing: border-box;
+}
+
+/* Theme 2: Aurora Glass (Luminous Violet-Amethyst & Ice Cyan) */
+html.nyaa-glass-active[data-ng-theme="aurora"] {
+  --ng-bg-base: #080612;
+  --ng-bg-secondary: #120e24;
+  --ng-bg-mesh:
+    radial-gradient(ellipse 60% 42% at 15% 10%, rgba(192, 132, 252, 0.26) 0%, transparent 72%),
+    radial-gradient(ellipse 56% 44% at 86% 18%, rgba(103, 232, 249, 0.22) 0%, transparent 72%),
+    radial-gradient(ellipse 64% 48% at 50% 52%, rgba(168, 85, 247, 0.14) 0%, transparent 74%),
+    linear-gradient(160deg, #070510 0%, #110d22 50%, #080612 100%);
+
+  --ng-orb-1: rgba(192, 132, 252, 0.34);
+  --ng-orb-2: rgba(103, 232, 249, 0.28);
+  --ng-orb-3: rgba(167, 139, 250, 0.24);
+  --ng-orb-4: rgba(243, 232, 255, 0.16);
+  --ng-beam-color-1: rgba(216, 180, 254, 0.14);
+  --ng-beam-color-2: rgba(103, 232, 249, 0.12);
+
+  --ng-surface-rgb: 19, 16, 34;
+  --ng-surface-elevated-rgb: 26, 22, 44;
+  --ng-surface-input-rgb: 10, 8, 20;
+
+  --ng-accent: #c084fc;
+  --ng-accent-rgb: 192, 132, 252;
+  --ng-accent-secondary: #d8b4fe;
+  --ng-accent-contrast: #140824;
+  --ng-link: #e9d5ff;
+  --ng-link-hover: #d8b4fe;
+}
+
+/* Theme 3: Emerald Glass (Luminous Jade-Mint & Deep Forest Obsidian) */
+html.nyaa-glass-active[data-ng-theme="emerald"] {
+  --ng-bg-base: #050b09;
+  --ng-bg-secondary: #0c1814;
+  --ng-bg-mesh:
+    radial-gradient(ellipse 60% 42% at 15% 10%, rgba(52, 211, 153, 0.25) 0%, transparent 72%),
+    radial-gradient(ellipse 56% 44% at 86% 18%, rgba(45, 212, 191, 0.22) 0%, transparent 72%),
+    radial-gradient(ellipse 64% 48% at 50% 52%, rgba(110, 231, 183, 0.13) 0%, transparent 74%),
+    linear-gradient(160deg, #040907 0%, #0b1713 50%, #050b09 100%);
+
+  --ng-orb-1: rgba(52, 211, 153, 0.32);
+  --ng-orb-2: rgba(45, 212, 191, 0.28);
+  --ng-orb-3: rgba(56, 189, 248, 0.20);
+  --ng-orb-4: rgba(209, 250, 229, 0.16);
+  --ng-beam-color-1: rgba(110, 231, 183, 0.14);
+  --ng-beam-color-2: rgba(94, 234, 212, 0.12);
+
+  --ng-surface-rgb: 13, 23, 20;
+  --ng-surface-elevated-rgb: 18, 32, 28;
+  --ng-surface-input-rgb: 7, 14, 12;
+
+  --ng-accent: #6ee7b7;
+  --ng-accent-rgb: 110, 231, 183;
+  --ng-accent-secondary: #a7f3d0;
+  --ng-accent-contrast: #051610;
+  --ng-link: #e2e8f0;
+  --ng-link-hover: #a7f3d0;
+}
+
+/* Theme 5: Rosé Quartz (Velvet Obsidian, Champagne Rose & Warm Coral-Gold) */
+html.nyaa-glass-active[data-ng-theme="rose"] {
+  --ng-bg-base: #0b070b;
+  --ng-bg-secondary: #170f18;
+  --ng-bg-mesh:
+    radial-gradient(ellipse 52% 38% at 15% 10%, rgba(253, 164, 175, 0.24) 0%, transparent 72%),
+    radial-gradient(ellipse 48% 40% at 86% 16%, rgba(244, 114, 182, 0.20) 0%, transparent 70%),
+    radial-gradient(ellipse 54% 42% at 76% 84%, rgba(251, 191, 36, 0.14) 0%, transparent 70%),
+    linear-gradient(160deg, #090509 0%, #150d16 50%, #0a060b 100%);
+
+  --ng-orb-1: rgba(253, 164, 175, 0.30);
+  --ng-orb-2: rgba(244, 114, 182, 0.24);
+  --ng-orb-3: rgba(251, 191, 36, 0.16);
+  --ng-orb-4: rgba(255, 228, 230, 0.16);
+  --ng-beam-color-1: rgba(253, 164, 175, 0.14);
+  --ng-beam-color-2: rgba(244, 114, 182, 0.11);
+
+  --ng-surface-rgb: 22, 14, 22;
+  --ng-surface-elevated-rgb: 30, 19, 30;
+  --ng-surface-input-rgb: 12, 7, 12;
+
+  --ng-accent: #fda4af;
+  --ng-accent-rgb: 253, 164, 175;
+  --ng-accent-secondary: #fecdd3;
+  --ng-accent-contrast: #1f060d;
+  --ng-link: #ffe4e6;
+  --ng-link-hover: #fecdd3;
+}
+
+/* Theme 6: Deep Ocean (Abyssal Navy, Bioluminescent Cyan & Pearl) */
+html.nyaa-glass-active[data-ng-theme="ocean"] {
+  --ng-bg-base: #040a12;
+  --ng-bg-secondary: #081524;
+  --ng-bg-mesh:
+    radial-gradient(ellipse 52% 38% at 15% 10%, rgba(56, 189, 248, 0.26) 0%, transparent 72%),
+    radial-gradient(ellipse 48% 40% at 86% 16%, rgba(34, 211, 238, 0.22) 0%, transparent 70%),
+    radial-gradient(ellipse 54% 42% at 76% 84%, rgba(45, 212, 191, 0.16) 0%, transparent 70%),
+    linear-gradient(160deg, #03080f 0%, #071423 50%, #040a12 100%);
+
+  --ng-orb-1: rgba(56, 189, 248, 0.32);
+  --ng-orb-2: rgba(34, 211, 238, 0.26);
+  --ng-orb-3: rgba(45, 212, 191, 0.20);
+  --ng-orb-4: rgba(224, 242, 254, 0.16);
+  --ng-beam-color-1: rgba(56, 189, 248, 0.15);
+  --ng-beam-color-2: rgba(34, 211, 238, 0.12);
+
+  --ng-surface-rgb: 9, 20, 34;
+  --ng-surface-elevated-rgb: 13, 28, 46;
+  --ng-surface-input-rgb: 5, 12, 22;
+
+  --ng-accent: #38bdf8;
+  --ng-accent-rgb: 56, 189, 248;
+  --ng-accent-secondary: #7dd3fc;
+  --ng-accent-contrast: #041320;
+  --ng-link: #e0f2fe;
+  --ng-link-hover: #7dd3fc;
+}
+
+/* Theme 4: Frosted Light (Pure macOS Daylight Frosted Quartz) */
+html.nyaa-glass-active[data-ng-theme="frosted"] {
+  --ng-bg-base: #eaf0f8;
+  --ng-bg-secondary: #dbe5f0;
+  --ng-bg-mesh:
+    radial-gradient(ellipse 60% 42% at 15% 10%, rgba(56, 189, 248, 0.28) 0%, transparent 70%),
+    radial-gradient(ellipse 56% 44% at 86% 18%, rgba(129, 140, 248, 0.24) 0%, transparent 70%),
+    linear-gradient(160deg, #f1f5f9 0%, #e2e8f0 52%, #eaf0f8 100%);
+
+  --ng-orb-1: rgba(56, 189, 248, 0.35);
+  --ng-orb-2: rgba(129, 140, 248, 0.30);
+  --ng-orb-3: rgba(45, 212, 191, 0.25);
+  --ng-orb-4: rgba(255, 255, 255, 0.85);
+  --ng-beam-color-1: rgba(255, 255, 255, 0.65);
+  --ng-beam-color-2: rgba(186, 230, 253, 0.45);
+  --ng-grid-line: rgba(15, 23, 42, 0.04);
+
+  --ng-surface-rgb: 255, 255, 255;
+  --ng-surface-elevated-rgb: 255, 255, 255;
+  --ng-surface-input-rgb: 255, 255, 255;
+
+  --ng-surface: linear-gradient(135deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.42) 100%);
+  --ng-surface-strong: linear-gradient(135deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.56) 100%);
+  --ng-surface-soft: linear-gradient(135deg, rgba(255, 255, 255, 0.58) 0%, rgba(255, 255, 255, 0.34) 100%);
+  --ng-surface-input: rgba(255, 255, 255, 0.62);
+  --ng-surface-hover: rgba(15, 23, 42, 0.05);
+  --ng-surface-active: rgba(15, 23, 42, 0.09);
+
+  --ng-border: rgba(15, 23, 42, 0.09);
+  --ng-border-top: rgba(255, 255, 255, 0.94);
+  --ng-border-left: rgba(255, 255, 255, 0.82);
+  --ng-border-strong: rgba(15, 23, 42, 0.14);
+  --ng-border-subtle: rgba(15, 23, 42, 0.06);
+  --ng-inner-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.95), inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+
+  --ng-text-primary: #0f172a;
+  --ng-text-secondary: #334155;
+  --ng-text-muted: #64748b;
+  --ng-text-subtle: #94a3b8;
+
+  --ng-accent: #0284c7;
+  --ng-accent-rgb: 2, 132, 199;
+  --ng-accent-secondary: #0369a1;
+  --ng-accent-contrast: #ffffff;
+  --ng-link: #0f172a;
+  --ng-link-hover: #0284c7;
+
+  --ng-shadow-sm: 0 6px 18px -4px rgba(15, 23, 42, 0.07), 0 1px 3px rgba(15, 23, 42, 0.04), var(--ng-inner-highlight);
+  --ng-shadow-md: 0 16px 36px -8px rgba(15, 23, 42, 0.10), 0 4px 12px -2px rgba(15, 23, 42, 0.05), var(--ng-inner-highlight);
+  --ng-shadow-lg: 0 24px 48px -12px rgba(15, 23, 42, 0.14), 0 8px 20px -4px rgba(15, 23, 42, 0.06), var(--ng-inner-highlight);
+
+  --ng-trusted-bg: linear-gradient(90deg, rgba(16, 185, 129, 0.09) 0%, rgba(16, 185, 129, 0.02) 25%, transparent 60%);
+  --ng-trusted-hover: linear-gradient(90deg, rgba(16, 185, 129, 0.14) 0%, rgba(15, 23, 42, 0.04) 50%, transparent 100%);
+  --ng-trusted-border: #059669;
+  --ng-trusted-text: #047857;
+
+  --ng-remake-bg: linear-gradient(90deg, rgba(244, 63, 94, 0.09) 0%, rgba(244, 63, 94, 0.02) 25%, transparent 60%);
+  --ng-remake-hover: linear-gradient(90deg, rgba(244, 63, 94, 0.14) 0%, rgba(15, 23, 42, 0.04) 50%, transparent 100%);
+  --ng-remake-border: #e11d48;
+  --ng-remake-text: #be123c;
+
+  --ng-batch-bg: linear-gradient(90deg, rgba(245, 158, 11, 0.09) 0%, rgba(245, 158, 11, 0.02) 25%, transparent 60%);
+  --ng-batch-hover: linear-gradient(90deg, rgba(245, 158, 11, 0.14) 0%, rgba(15, 23, 42, 0.04) 50%, transparent 100%);
+  --ng-batch-border: #d97706;
+  --ng-batch-text: #b45309;
+
+  --ng-seeders-text: #047857;
+  --ng-leechers-text: #be123c;
+  --ng-completed-text: #475569;
+
+  color-scheme: light;
+}
+
+/* Fallback for environments without backdrop-filter support */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html.nyaa-glass-active {
+    --ng-glass-alpha: 0.92 !important;
+    --ng-glass-alpha-strong: 0.96 !important;
+  }
+}
+
+/* Animation disable & prefers-reduced-motion support */
+@media (prefers-reduced-motion: reduce) {
+  html.nyaa-glass-active,
+  html.nyaa-glass-active *,
+  html.nyaa-glass-active *::before,
+  html.nyaa-glass-active *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+html.nyaa-glass-active[data-ng-animations="off"] *,
+html.nyaa-glass-active[data-ng-animations="off"] *::before,
+html.nyaa-glass-active[data-ng-animations="off"] *::after,
+html.nyaa-glass-active[data-ng-reduced-motion="on"] *,
+html.nyaa-glass-active[data-ng-reduced-motion="on"] *::before,
+html.nyaa-glass-active[data-ng-reduced-motion="on"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Entrance & Microinteraction Keyframes */
+@keyframes ngGlassReveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   2. Volumetric Ambient Light Stage & Architectural Refraction Backdrop
+   -------------------------------------------------------------------------- */
+html.nyaa-glass-active body,
+html.nyaa-glass-active body.dark {
+  position: relative;
+  margin: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+  background: transparent !important;
+  background-color: transparent !important;
+  color: var(--ng-text-primary) !important;
+  font-family: var(--ng-font-sans) !important;
+  font-size: 13.5px !important;
+  line-height: 1.55 !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
+  padding-top: 86px !important;
+  padding-bottom: 44px !important;
+  transition: color var(--ng-duration) var(--ng-ease);
+}
+
+/* Fallback static ambient glow before JS initializes */
+html.nyaa-glass-active body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 65% 45% at 50% 0%, rgba(var(--ng-accent-rgb), 0.16) 0%, transparent 68%),
+    radial-gradient(circle 500px at 10% 20%, var(--ng-orb-1) 0%, transparent 70%),
+    radial-gradient(circle 520px at 90% 28%, var(--ng-orb-2) 0%, transparent 72%),
+    var(--ng-bg-base);
+  background-size: 100% 100%;
+}
+
+/* Dedicated DOM Cosmic Aurora & Ambient Light Stage (#ng-ambient-stage) - 120fps GPU Composited */
+html.nyaa-glass-active .ng-ambient-stage {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  contain: strict;
+  background-color: var(--ng-bg-base);
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+/* Modern Architectural Micro-Dot Grid Overlay */
+html.nyaa-glass-active .ng-grid-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.075) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse 80% 65% at 50% 25%, black 40%, transparent 95%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 65% at 50% 25%, black 40%, transparent 95%);
+  opacity: 0.85;
+}
+
+html.nyaa-glass-active[data-ng-theme="frosted"] .ng-grid-overlay {
+  background-image: radial-gradient(rgba(15, 23, 42, 0.05) 1px, transparent 1px);
+  opacity: 0.90;
+}
+
+/* Hardware-Composited Aurora Parallax Container */
+html.nyaa-glass-active .ng-parallax-layer {
+  position: absolute;
+  inset: -80px 0;
+  pointer-events: none;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+}
+
+/* Celestial Aurora Clouds with Smooth Sinusoidal Breathing */
+html.nyaa-glass-active .ng-aurora {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+@keyframes ngAuroraBreatheTop {
+  0% {
+    transform: scale(1) translateY(0);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.08) translateY(18px);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.96) translateY(-10px);
+    opacity: 0.80;
+  }
+}
+
+@keyframes ngAuroraBreatheLeft {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(30px, 20px, 0) scale(1.06);
+  }
+  100% {
+    transform: translate3d(-20px, 35px, 0) scale(0.94);
+  }
+}
+
+@keyframes ngAuroraBreatheRight {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-35px, 25px, 0) scale(1.07);
+  }
+  100% {
+    transform: translate3d(20px, -20px, 0) scale(0.95);
+  }
+}
+
+@keyframes ngAuroraBreatheCenter {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(20px, -20px, 0) scale(1.05);
+  }
+  100% {
+    transform: translate3d(-15px, 25px, 0) scale(0.95);
+  }
+}
+
+html.nyaa-glass-active .ng-aurora-top {
+  top: -140px;
+  left: calc(50% - 450px);
+  width: 900px;
+  height: 420px;
+  background: radial-gradient(ellipse at center, rgba(var(--ng-accent-rgb), 0.22) 0%, rgba(var(--ng-accent-rgb), 0.06) 45%, transparent 75%);
+  animation: ngAuroraBreatheTop 24s ease-in-out infinite alternate;
+}
+
+html.nyaa-glass-active .ng-aurora-left {
+  top: 8%;
+  left: -180px;
+  width: 750px;
+  height: 600px;
+  background: radial-gradient(circle, var(--ng-orb-1) 0%, rgba(var(--ng-accent-rgb), 0.08) 42%, transparent 72%);
+  animation: ngAuroraBreatheLeft 28s ease-in-out infinite alternate;
+}
+
+html.nyaa-glass-active .ng-aurora-right {
+  top: 16%;
+  right: -200px;
+  width: 800px;
+  height: 650px;
+  background: radial-gradient(circle, var(--ng-orb-2) 0%, rgba(129, 140, 248, 0.08) 42%, transparent 72%);
+  animation: ngAuroraBreatheRight 32s ease-in-out infinite alternate;
+}
+
+html.nyaa-glass-active .ng-aurora-center {
+  top: 42%;
+  left: calc(50% - 350px);
+  width: 700px;
+  height: 500px;
+  background: radial-gradient(circle, var(--ng-orb-3) 0%, transparent 70%);
+  animation: ngAuroraBreatheCenter 30s ease-in-out infinite alternate;
+}
+
+/* Interactive Mouse Spotlight Behind Glass (#ng-cursor-spotlight) - Pure GPU translate3d */
+html.nyaa-glass-active .ng-cursor-spotlight {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 600px;
+  height: 600px;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform;
+  backface-visibility: hidden;
+  opacity: 0.90;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(var(--ng-accent-rgb), 0.18) 24%,
+    rgba(129, 140, 248, 0.06) 50%,
+    transparent 72%
+  );
+  transform: translate3d(calc(50vw - 300px), calc(32vh - 300px), 0);
+}
+
+html.nyaa-glass-active a {
+  color: var(--ng-link);
+  text-decoration: none;
+  transition: color var(--ng-duration-fast) var(--ng-ease),
+              background-color var(--ng-duration-fast) var(--ng-ease),
+              border-color var(--ng-duration-fast) var(--ng-ease),
+              transform var(--ng-duration-fast) var(--ng-ease),
+              box-shadow var(--ng-duration-fast) var(--ng-ease);
+}
+
+html.nyaa-glass-active a:hover,
+html.nyaa-glass-active a:focus {
+  color: var(--ng-link-hover);
+  text-decoration: none;
+}
+
+html.nyaa-glass-active a:focus-visible,
+html.nyaa-glass-active button:focus-visible,
+html.nyaa-glass-active input:focus-visible,
+html.nyaa-glass-active select:focus-visible,
+html.nyaa-glass-active textarea:focus-visible {
+  outline: 2px solid rgba(var(--ng-accent-rgb), 0.70) !important;
+  outline-offset: 2px !important;
+}
+
+/* Main Content Container (Sits above #ng-ambient-stage so backdrop-filter blurs the light stage!) */
+html.nyaa-glass-active body > .container {
+  position: relative;
+  z-index: 1;
+  max-width: 1340px !important;
+  width: 95% !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+/* Headings */
+html.nyaa-glass-active h1,
+html.nyaa-glass-active h2,
+html.nyaa-glass-active h3,
+html.nyaa-glass-active h4,
+html.nyaa-glass-active h5,
+html.nyaa-glass-active h6 {
+  color: var(--ng-text-primary) !important;
+  font-family: var(--ng-font-sans) !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.015em;
+}
+
+/* --------------------------------------------------------------------------
+   3. Floating Frosted Crystal Navigation Island (Apple visionOS / macOS Style)
+   -------------------------------------------------------------------------- */
+html.nyaa-glass-active nav.navbar,
+html.nyaa-glass-active nav.navbar-default,
+html.nyaa-glass-active nav.navbar-inverse {
+  position: fixed !important;
+  top: 10px !important;
+  left: 0 !important;
+  right: 0 !important;
+  z-index: 1030;
+  max-width: 1340px !important;
+  width: 95% !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  min-height: 58px !important;
+  margin-bottom: 0 !important;
+  background: var(--ng-surface-strong) !important;
+  backdrop-filter: blur(var(--ng-blur-lg)) saturate(180%) brightness(1.08) !important;
+  -webkit-backdrop-filter: blur(var(--ng-blur-lg)) saturate(180%) brightness(1.08) !important;
+  border: 1px solid var(--ng-border) !important;
+  border-top-color: var(--ng-border-top) !important;
+  border-left-color: var(--ng-border-left) !important;
+  border-radius: 15px !important;
+  box-shadow:
+    0 18px 42px -10px rgba(0, 0, 0, 0.58),
+    0 4px 14px -2px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.32),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06) !important;
+  transition: background-color var(--ng-duration) var(--ng-ease),
+              box-shadow var(--ng-duration) var(--ng-ease),
+              transform var(--ng-duration) var(--ng-ease);
+}
+
+/* Remove Bootstrap 3 clearfix pseudo-elements inside navbar */
+html.nyaa-glass-active nav.navbar::before,
+html.nyaa-glass-active nav.navbar::after,
+html.nyaa-glass-active nav.navbar > .container::before,
+html.nyaa-glass-active nav.navbar > .container::after,
+html.nyaa-glass-active nav.navbar .navbar-header::before,
+html.nyaa-glass-active nav.navbar .navbar-header::after,
+html.nyaa-glass-active nav.navbar #navbar::before,
+html.nyaa-glass-active nav.navbar #navbar::after,
+html.nyaa-glass-active nav.navbar .navbar-collapse::before,
+html.nyaa-glass-active nav.navbar .navbar-collapse::after,
+html.nyaa-glass-active nav.navbar .navbar-nav::before,
+html.nyaa-glass-active nav.navbar .navbar-nav::after {
+  display: none !important;
+  content: none !important;
+}
+
+html.nyaa-glass-active nav.navbar > .container {
+  max-width: 100% !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: nowrap !important;
+  min-height: 58px !important;
+  gap: 10px;
+}
+
+html.nyaa-glass-active nav.navbar .navbar-header {
+  display: flex !important;
+  align-items: center !important;
+  flex: 0 0 auto !important;
+  float: none !important;
+  margin: 0 !important;
+}
+
+@media (min-width: 992px) {
+  html.nyaa-glass-active nav.navbar .navbar-toggle {
+    display: none !important;
+  }
+}
+
+/* Brand Logo - Precision Cut-Glass Capsule */
+html.nyaa-glass-active nav.navbar .navbar-brand {
+  position: relative;
+  overflow: hidden;
+  float: none !important;
+  display: inline-flex !important;
+  align-items: center;
+  gap: 8px;
+  height: 36px !important;
+  padding: 0 14px !important;
+  margin: 0 !important;
+  font-size: 15.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.02em;
+  color: var(--ng-text-primary) !important;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.05) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  border-top-color: rgba(255, 255, 255, 0.38) !important;
+  border-radius: 10px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), 0 4px 12px -2px rgba(0, 0, 0, 0.30) !important;
+  transition: transform var(--ng-duration-fast) var(--ng-ease-spring),
+              background-color var(--ng-duration-fast) var(--ng-ease),
+              box-shadow var(--ng-duration-fast) var(--ng-ease),
+              border-color var(--ng-duration-fast) var(--ng-ease) !important;
+}
+
+html.nyaa-glass-active nav.navbar .navbar-brand::before {
+  content: "";
+  display: inline-block;
+  width: 6.5px;
+  height: 6.5px;
+  border-radius: 50%;
+  background: var(--ng-accent);
+  box-shadow: 0 0 8px rgba(var(--ng-accent-rgb), 0.75);
+  transition: transform var(--ng-duration-fast) var(--ng-ease-spring);
+}
+
+html.nyaa-glass-active nav.navbar .navbar-brand:hover,
+html.nyaa-glass-active nav.navbar .navbar-brand:focus {
+  transform: translateY(-1.5px);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.08) 100%) !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+  border-top-color: rgba(255, 255, 255, 0.48) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 8px 20px -4px rgba(0, 0, 0, 0.42) !important;
+  color: var(--ng-text-primary) !important;
+}
+
+html.nyaa-glass-active nav.navbar .navbar-brand:hover::before {
+  transform: scale(1.25);
+}
+
+html.nyaa-glass-active nav.navbar .navbar-brand:active {
+  transform: translateY(0) scale(0.96);
+}
+
+/* Navbar Collapse Layout (Desktop >= 992px) */
+@media (min-width: 992px) {
+  html.nyaa-glass-active nav.navbar #navbar,
+  html.nyaa-glass-active nav.navbar .navbar-collapse {
+    flex: 1 1 auto !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    flex-wrap: nowrap !important;
+    width: auto !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    gap: 8px;
+  }
+
+  /* Left Navigation Segmented Glass Dock */
+  html.nyaa-glass-active nav.navbar #navbar > .nav.navbar-nav:not(.navbar-right),
+  html.nyaa-glass-active nav.navbar .navbar-collapse > .nav.navbar-nav:not(.navbar-right) {
+    order: 1;
+    margin-right: auto !important;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.025) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-top-color: rgba(255, 255, 255, 0.20);
+    border-radius: 10.5px;
+    padding: 3px !important;
+    gap: 2px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 2px 8px rgba(0, 0, 0, 0.18);
+  }
+
+  html.nyaa-glass-active nav.navbar #navbar > .navbar-form,
+  html.nyaa-glass-active nav.navbar .navbar-collapse > .navbar-form {
+    order: 2;
+    margin: 0 !important;
+    flex: 0 1 auto !important;
+  }
+
+  html.nyaa-glass-active nav.navbar #navbar > .nav.navbar-nav.navbar-right,
+  html.nyaa-glass-active nav.navbar .navbar-collapse > .nav.navbar-nav.navbar-right {
+    order: 3;
+    margin: 0 0 0 4px !important;
+    flex: 0 0 auto !important;
+  }
+}
+
+/* Navigation Links */
+html.nyaa-glass-active #navbar .navbar-nav,
+html.nyaa-glass-active .navbar-nav {
+  display: flex !important;
+  flex-direction: row;
+  align-items: center !important;
+  float: none !important;
+  gap: 3px;
+  margin: 0 !important;
+  padding: 0;
+  list-style: none;
+}
+
+html.nyaa-glass-active #navbar .navbar-nav > li,
+html.nyaa-glass-active .navbar-nav > li {
+  float: none !important;
+  display: flex;
+  align-items: center;
+}
+
+html.nyaa-glass-active #navbar .navbar-nav > li > a,
+html.nyaa-glass-active .navbar-nav > li > a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 11px !important;
+  margin: 0 !important;
+  border-radius: 7.5px !important;
+  border: 1px solid transparent !important;
+  color: var(--ng-text-secondary) !important;
+  font-size: 12.75px !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  background: transparent !important;
+  transition: color var(--ng-duration-fast) var(--ng-ease),
+              background-color var(--ng-duration-fast) var(--ng-ease),
+              border-color var(--ng-duration-fast) var(--ng-ease),
+              box-shadow var(--ng-duration-fast) var(--ng-ease),
+              transform var(--ng-duration-fast) var(--ng-ease-spring) !important;
+}
+
+/* Right User/Guest Pill Button */
+html.nyaa-glass-active #navbar .navbar-nav.navbar-right > li > a,
+html.nyaa-glass-active .navbar-nav.navbar-right > li > a {
+  height: 38px;
+  padding: 0 13px !important;
+  border-radius: 10px !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.03) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.13) !important;
+  border-top-color: rgba(255, 255, 255, 0.25) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 3px 10px -2px rgba(0, 0, 0, 0.25) !important;
+}
+
+html.nyaa-glass-active #navbar .navbar-nav > li > a:hover,
+html.nyaa-glass-active #navbar .navbar-nav > li > a:focus,
+html.nyaa-glass-active .navbar-nav > li > a:hover,
+html.nyaa-glass-active .navbar-nav > li > a:focus {
+  color: var(--ng-text-primary) !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.055) 100%) !important;
+  border-color: rgba(255, 255, 255, 0.19) !important;
+  border-top-color: rgba(255, 255, 255, 0.32) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 4px 12px -2px rgba(0, 0, 0, 0.28) !important;
+  transform: translateY(-1px);
+}
+
+html.nyaa-glass-active #navbar .navbar-nav > li > a:active,
+html.nyaa-glass-active .navbar-nav > li > a:active {
+  transform: translateY(0) scale(0.96);
+}
+
+html.nyaa-glass-active #navbar .navbar-nav > li.active > a,
+html.nyaa-glass-active #navbar .navbar-nav > li.open > a,
+html.nyaa-glass-active .navbar-nav > li.active > a,
+html.nyaa-glass-active .navbar-nav > li.open > a {
+  color: var(--ng-text-primary) !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.06) 100%) !important;
+  border-color: rgba(255, 255, 255, 0.20) !important;
+  border-top-color: rgba(255, 255, 255, 0.34) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 4px 12px -2px rgba(0, 0, 0, 0.30) !important;
+}
+
+/* Dropdown Menus (Navbar & Bootstrap-Select) */
+@keyframes ngDropdownFade {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+html.nyaa-glass-active .dropdown-menu {
+  display: none;
+  background: var(--ng-surface-strong) !important;
+  backdrop-filter: blur(var(--ng-blur-lg)) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(var(--ng-blur-lg)) saturate(180%) !important;
+  border: 1px solid var(--ng-border-strong) !important;
+  border-top-color: var(--ng-border-top) !important;
+  border-radius: var(--ng-radius-md) !important;
+  box-shadow: var(--ng-shadow-lg) !important;
+  padding: 6px !important;
+  margin-top: 8px !important;
+  min-width: 170px;
+}
+
+html.nyaa-glass-active .open > .dropdown-menu {
+  display: block !important;
+  animation: ngDropdownFade var(--ng-duration) var(--ng-ease-out);
+}
+
+html.nyaa-glass-active .dropdown-menu > li > a {
+  color: var(--ng-text-secondary) !important;
+  padding: 7px 12px !important;
+  border-radius: var(--ng-radius-xs) !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+  transition: background-color var(--ng-duration-fast) var(--ng-ease),
+              color var(--ng-duration-fast) var(--ng-ease),
+              transform var(--ng-duration-fast) var(--ng-ease) !important;
+}
+
+html.nyaa-glass-active .dropdown-menu > li > a:hover,
+html.nyaa-glass-active .dropdown-menu > li > a:focus,
+html.nyaa-glass-active .dropdown-menu > .active > a,
+html.nyaa-glass-active .dropdown-menu > .active > a:hover {
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: var(--ng-text-primary) !important;
+  transform: translateX(2px);
+}
+
+html.nyaa-glass-active .navbar-right .dropdown-menu {
+  right: 0 !important;
+  left: auto !important;
+}
+
+html.nyaa-glass-active .bootstrap-select > .dropdown-menu {
+  min-width: 100% !important;
+  max-height: 360px !important;
+  overflow: hidden !important;
+}
+
+html.nyaa-glass-active .bootstrap-select .dropdown-menu.inner {
+  position: static !important;
+  display: block !important;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  max-height: 330px !important;
+  overflow-y: auto !important;
+}
+
+html.nyaa-glass-active .dropdown-menu .divider {
+  background-color: var(--ng-border) !important;
+  margin: 6px 4px !important;
+}
+
+/* Mobile Navbar Toggle Button */
+html.nyaa-glass-active .navbar-toggle {
+  border: 1px solid var(--ng-border-strong) !important;
+  border-radius: var(--ng-radius-sm) !important;
+  background: var(--ng-surface-soft) !important;
+  padding: 9px 10px !important;
+  margin: 0 0 0 auto !important;
+  transition: background-color var(--ng-duration-fast) var(--ng-ease),
+              border-color var(--ng-duration-fast) var(--ng-ease) !important;
+}
+
+html.nyaa-glass-active .navbar-toggle:hover,
+html.nyaa-glass-active .navbar-toggle:focus {
+  background: var(--ng-surface-hover) !important;
+  border-color: var(--ng-accent) !important;
+}
+
+html.nyaa-glass-active .navbar-toggle .icon-bar {
+  background-color: var(--ng-text-primary) !important;
+}
+
+/* --------------------------------------------------------------------------
+   4. Luxury Cut-Glass Search Capsule & Controls
+   -------------------------------------------------------------------------- */
+html.nyaa-glass-active #navbar .navbar-form,
+html.nyaa-glass-active .navbar-form {
+  display: inline-flex !important;
+  align-items: center !important;
+  float: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+  width: auto !important;
+}
+
+/* Desktop Search Capsule (#navbar .input-group.search-container) */
+html.nyaa-glass-active #navbar .navbar-form .input-group.search-container,
+html.nyaa-glass-active #navbar .navbar-form .search-container,
+html.nyaa-glass-active .navbar-form .input-group.search-container {
+  position: relative !important;
+  display: inline-flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  width: auto !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  max-height: 38px !important;
+  vertical-align: middle !important;
+  background: linear-gradient(180deg, rgba(8, 12, 20, 0.36) 0%, rgba(15, 21, 32, 0.26) 100%) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  border-top-color: rgba(255, 255, 255, 0.28) !important;
+  border-radius: 10.5px !important;
+  padding: 3px 4px !important;
+  gap: 4px !important;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.28), 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  transition: border-color var(--ng-duration) var(--ng-ease),
+              box-shadow var(--ng-duration) var(--ng-ease),
+              background-color var(--ng-duration) var(--ng-ease) !important;
+}
+
+html.nyaa-glass-active[data-ng-theme="frosted"] #navbar .navbar-form .input-group.search-container,
+html.nyaa-glass-active[data-ng-theme="frosted"] .navbar-form .input-group.search-container {
+  background: rgba(255, 255, 255, 0.58) !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06), 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+}
+
+html.nyaa-glass-active #navbar .navbar-form .input-group.search-container:focus-within,
+html.nyaa-glass-active .navbar-form .input-group.search-container:focus-within {
+  border-color: rgba(var(--ng-accent-rgb), 0.50) !important;
+  border-top-color: rgba(255, 255, 255, 0.40) !important;
+  box-shadow: 0 0 0 3px rgba(var(--ng-accent-rgb), 0.15),
+              0 10px 26px -6px rgba(0, 0, 0, 0.45),
+              inset 0 1px 0 rgba(255, 255, 255, 0.20) !important;
+}
+
+/* All Button Groups, Filter Wrappers, and Search Button Wrappers inside Search Capsule */
+html.nyaa-glass-active #navbar #navFilter-criteria,
+html.nyaa-glass-active #navbar #navFilter-category,
+html.nyaa-glass-active #navbar .search-container .search-btn,
+html.nyaa-glass-active #navbar .search-container .input-group-btn,
+html.nyaa-glass-active .navbar-form .search-container .search-btn,
+html.nyaa-glass-active .navbar-form .search-container .input-group-btn {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  align-self: center !important;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  max-height: 30px !important;
+  float: none !important;
+  position: static !important;
+  top: 0 !important;
+  bottom: auto !important;
+  left: auto !important;
+  right: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+  vertical-align: middle !important;
+  line-height: 1 !important;
+  transform: none !important;
+}
+
+html.nyaa-glass-active #navbar .search-container .bootstrap-select,
+html.nyaa-glass-active .search-container .bootstrap-select {
+  display: inline-flex !important;
+  align-items: center !important;
+  align-self: center !important;
+  width: auto !important;
+  height: 30px !important;
+  float: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+}
+
+html.nyaa-glass-active #navbar .search-container .bootstrap-select > select,
+html.nyaa-glass-active .search-container .bootstrap-select > select,
+html.nyaa-glass-active .search-container select.bs-select-hidden {
+  position: absolute !important;
+  width: 0 !important;
+  height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  display: none !important;
+}
+
+/* Styled Filter/Category Pills inside Search Bar (including Nyaa-Enhancer's Filter button) */
+html.nyaa-glass-active #navbar #navFilter-criteria select.form-control:not(.selectpicker):not(.bs-select-hidden),
+html.nyaa-glass-active #navbar #navFilter-category select.form-control:not(.selectpicker):not(.bs-select-hidden),
+html.nyaa-glass-active #navbar .search-container .bootstrap-select > .dropdown-toggle,
+html.nyaa-glass-active #navbar .search-container .dropdown-toggle,
+html.nyaa-glass-active #navbar .search-container .btn:not([type="submit"]),
+html.nyaa-glass-active #navbar .search-container button:not([type="submit"]),
+html.nyaa-glass-active .search-container .nav-filter select.form-control:not(.selectpicker):not(.bs-select-hidden),
+html.nyaa-glass-active .search-container .bootstrap-select > .dropdown-toggle,
+html.nyaa-glass-active .search-container .dropdown-toggle,
+html.nyaa-glass-active .search-container .btn:not([type="submit"]),
+html.nyaa-glass-active .search-container button:not([type="submit"]) {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  align-self: center !important;
+  gap: 6px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  max-height: 30px !important;
+  width: auto !important;
+  padding: 0 11px !important;
+  margin: 0 !important;
+  top: 0 !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.115) 0%, rgba(255, 255, 255, 0.04) 100%) !important;
+  background-color: transparent !important;
+  color: var(--ng-text-secondary) !important;
+  border: 1px solid rgba(255, 255, 255, 0.13) !important;
+  border-top-color: rgba(255, 255, 255, 0.24) !important;
+  border-radius: 7.5px !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  line-height: 28px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 2px 5px rgba(0, 0, 0, 0.18) !important;
+  cursor: pointer;
+  transition: background-color var(--ng-duration-fast) var(--ng-ease),
+              color var(--ng-duration-fast) var(--ng-ease),
+              border-color var(--ng-duration-fast) var(--ng-ease),
+              transform var(--ng-duration-fast) var(--ng-ease),
+              box-shadow var(--ng-duration-fast) var(--ng-ease) !important;
+}
+
+html.nyaa-glass-active #navbar .search-container .bootstrap-select .filter-option {
+  display: inline-block !important;
+  position: static !important;
+  float: none !important;
+  width: auto !important;
+  line-height: 1 !important;
+}
+
+html.nyaa-glass-active #navbar .search-container .bootstrap-select .bs-caret,
+html.nyaa-glass-active #navbar .search-container .caret {
+  position: static !important;
+  margin-left: 4px !important;
+  opacity: 0.75;
+}
+
+html.nyaa-glass-active #navbar .search-container .nav-filter select.form-control:not(.selectpicker):hover,
+html.nyaa-glass-active #navbar .search-container .bootstrap-select > .dropdown-toggle:hover,
+html.nyaa-glass-active #navbar .search-container .bootstrap-select.open > .dropdown-toggle,
+html.nyaa-glass-active #navbar .search-container .btn:not([type="submit"]):hover,
+html.nyaa-glass-active #navbar .search-container button:not([type="submit"]):hover {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.17) 0%, rgba(255, 255, 255, 0.07) 100%) !important;
+  color: var(--ng-text-primary) !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+  border-top-color: rgba(255, 255, 255, 0.36) !important;
+}
+
+html.nyaa-glass-active .search-container select.form-control option {
+  background-color: var(--ng-bg-secondary) !important;
+  color: var(--ng-text-primary) !important;
+}
+
+/* Search Input Field inside Desktop Search Capsule */
+html.nyaa-glass-active #navbar .navbar-form .input-group.search-container > input.search-bar,
+html.nyaa-glass-active #navbar .navbar-form .input-group.search-container > input.form-control[name="q"],
+html.nyaa-glass-active #navbar .navbar-form .search-container input.search-bar,
+html.nyaa-glass-active .navbar-form .input-group.search-container > input.search-bar,
+html.nyaa-glass-active .navbar-form .input-group.search-container > input.form-control[name="q"] {
+  display: inline-block !important;
+  align-self: center !important;
+  float: none !important;
+  position: static !important;
+  top: 0 !important;
+  flex: 1 1 175px !important;
+  width: 175px !important;
+  min-width: 110px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  max-height: 30px !important;
+  padding: 0 28px 0 10px !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: var(--ng-radius-xs) !important;
+  color: var(--ng-text-primary) !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  line-height: 30px !important;
+  box-shadow: none !important;
+  transition: width var(--ng-duration) var(--ng-ease) !important;
+}
+
+html.nyaa-glass-active #navbar .navbar-form .input-group.search-container:focus-within > input.search-bar {
+  width: 205px !important;
+}
+
+html.nyaa-glass-active .search-container input.search-bar::placeholder {
+  color: var(--ng-text-subtle) !important;
+  opacity: 1;
+}
+
+html.nyaa-glass-active .search-container input.search-bar:focus {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* Keyboard Shortcut Hint Pill ('/') */
+html.nyaa-glass-active .ng-search-kbd-hint {
+  position: absolute !important;
+  right: 42px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  z-index: 3 !important;
+  pointer-events: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 18px !important;
+  min-width: 18px !important;
+  padding: 0 5px !important;
+  margin: 0 !important;
+  font-family: var(--ng-font-mono) !important;
+  font-size: 10.5px !important;
+  font-weight: 600 !important;
+  color: var(--ng-text-muted) !important;
+  background: rgba(255, 255, 255, 0.065) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 5px !important;
+  transition: opacity var(--ng-duration-fast) var(--ng-ease) !important;
+}
+
+html.nyaa-glass-active .search-container:focus-within .ng-search-kbd-hint {
+  opacity: 0 !important;
+}
+
+/* Search Submit Button - Luxury Frosted Pearl-Ice Jewel Button (Muted & Chic) */
+html.nyaa-glass-active #navbar .navbar-form .input-group.search-container .search-btn > .btn,
+html.nyaa-glass-active #navbar .navbar-form .input-group.search-container .search-btn .btn,
+html.nyaa-glass-active #navbar .navbar-form .input-group.search-container button[type="submit"],
+html.nyaa-glass-active #navbar .navbar-form .search-container button[type="submit"],
+html.nyaa-glass-active .navbar-form .input-group.search-container .search-btn > .btn,
+html.nyaa-glass-active .navbar-form .input-group.search-container button[type="submit"] {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  align-self: center !important;
+  position: static !important;
+  top: 0 !important;
+  bottom: auto !important;
+  left: auto !important;
+  right: auto !important;
+  float: none !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  max-height: 30px !important;
+  width: 32px !important;
+  min-width: 32px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  line-height: 1 !important;
+  vertical-align: middle !important;
+  border-radius: 7.5px !important;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.19) 0%, rgba(var(--ng-accent-rgb), 0.17) 100%) !important;
+  color: var(--ng-text-primary) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  border-top-color: rgba(255, 255, 255, 0.42) !important;
+  font-weight: 600 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 2px 8px -1px rgba(0, 0, 0, 0.28) !important;
+  transition: background-color var(--ng-duration-fast) var(--ng-ease),
+              border-color var(--ng-duration-fast) var(--ng-ease),
+              box-shadow var(--ng-duration-fast) var(--ng-ease),
+              transform var(--ng-duration-fast) var(--ng-ease-spring) !important;
+}
+
+html.nyaa-glass-active #navbar .navbar-form .input-group.search-container .search-btn > .btn i,
+html.nyaa-glass-active #navbar .navbar-form .input-group.search-container button[type="submit"] i,
+html.nyaa-glass-active #navbar .navbar-form .input-group.search-container button[type="submit"] svg {
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 13px !important;
+  line-height: 1 !important;
+  vertical-align: middle !important;
+  display: block !important;
+}
+
+html.nyaa-glass-active #navbar .navbar-form .input-group.search-container .search-btn > .btn:hover,
+html.nyaa-glass-active #navbar .navbar-form .input-group.search-container button[type="submit"]:hover {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.28) 0%, rgba(var(--ng-accent-rgb), 0.28) 100%) !important;
+  border-color: rgba(var(--ng-accent-rgb), 0.50) !important;
+  border-top-color: rgba(255, 255, 255, 0.55) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 4px 14px -2px rgba(var(--ng-accent-rgb), 0.30) !important;
+  transform: scale(1.04) !important;
+}
+
+html.nyaa-glass-active #navbar .navbar-form .input-group.search-container .search-btn > .btn:active,
+html.nyaa-glass-active #navbar .navbar-form .input-group.search-container button[type="submit"]:active {
+  transform: scale(0.95) !important;
+}
+
+/* Mobile Search Container (.search-container.visible-xs.visible-sm, shown only on <992px) */
+html.nyaa-glass-active .search-container.visible-xs,
+html.nyaa-glass-active .search-container.visible-sm {
+  width: 100%;
+  margin: 8px 0 14px 0 !important;
+  padding: 12px !important;
+  background: var(--ng-surface) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid var(--ng-border) !important;
+  border-top-color: var(--ng-border-top) !important;
+  border-radius: var(--ng-radius-lg) !important;
+  box-shadow: var(--ng-shadow-sm) !important;
+}
+
+html.nyaa-glass-active .search-container.visible-xs input.form-control,
+html.nyaa-glass-active .search-container.visible-sm input.form-control,
+html.nyaa-glass-active .search-container.visible-xs select.form-control,
+html.nyaa-glass-active .search-container.visible-sm select.form-control {
+  width: 100% !important;
+  height: 38px !important;
+  margin-bottom: 8px !important;
+  padding: 6px 12px !important;
+  background: var(--ng-surface-input) !important;
+  border: 1px solid var(--ng-border-strong) !important;
+  border-radius: var(--ng-radius-sm) !important;
+  color: var(--ng-text-primary) !important;
+}
+
+html.nyaa-glass-active .search-container.visible-xs br,
+html.nyaa-glass-active .search-container.visible-sm br {
+  display: none;
+}
+
+/* --------------------------------------------------------------------------
+   5. Torrent Results Table (True Smoked Quartz & Frosted Crystal Card)
+   -------------------------------------------------------------------------- */
+html.nyaa-glass-active .table-responsive {
+  position: relative;
+  z-index: 1;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  background: var(--ng-surface) !important;
+  backdrop-filter: blur(var(--ng-blur-lg)) saturate(180%) brightness(1.08) !important;
+  -webkit-backdrop-filter: blur(var(--ng-blur-lg)) saturate(180%) brightness(1.08) !important;
+  border: 1px solid var(--ng-border) !important;
+  border-top-color: var(--ng-border-top) !important;
+  border-left-color: var(--ng-border-left) !important;
+  border-radius: var(--ng-radius-lg) !important;
+  box-shadow: var(--ng-shadow-md) !important;
+  padding: 0 !important;
+  margin-bottom: 24px !important;
+  overflow-x: auto !important;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+html.nyaa-glass-active table.torrent-list,
+html.nyaa-glass-active body.dark table.torrent-list {
+  width: 100% !important;
+  margin-bottom: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+}
+
+/* Table Header */
+html.nyaa-glass-active table.torrent-list > thead > tr {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.035) 100%) !important;
+}
+
+html.nyaa-glass-active table.torrent-list > thead > tr > th {
+  position: relative;
+  padding: 13px 10px !important;
+  background: transparent !important;
+  color: var(--ng-text-muted) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  border: none !important;
+  border-bottom: 1px solid var(--ng-border-strong) !important;
+  vertical-align: middle !important;
+  white-space: nowrap;
+  user-select: none;
+  transition: color var(--ng-duration-fast) var(--ng-ease),
+              background-color var(--ng-duration-fast) var(--ng-ease);
+}
+
+/* Preserve clickable full-cell sort anchor inside th.sorting */
+html.nyaa-glass-active table.torrent-list > thead > tr > th > a {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+}
+
+html.nyaa-glass-active table.torrent-list > thead > tr > th.sorting:hover,
+html.nyaa-glass-active table.torrent-list > thead > tr > th.sorting_asc:hover,
+html.nyaa-glass-active table.torrent-list > thead > tr > th.sorting_desc:hover {
+  color: var(--ng-text-primary) !important;
+  background-color: rgba(255, 255, 255, 0.065) !important;
+}
+
+html.nyaa-glass-active table.torrent-list > thead > tr > th.sorting_asc,
+html.nyaa-glass-active table.torrent-list > thead > tr > th.sorting_desc {
+  color: var(--ng-text-primary) !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.035) 100%) !important;
+  box-shadow: inset 0 -1.5px 0 rgba(226, 232, 240, 0.65);
+}
+
+/* Table Body Rows */
+html.nyaa-glass-active table.torrent-list > tbody > tr,
+html.nyaa-glass-active body.dark table.torrent-list > tbody > tr {
+  background: transparent !important;
+  transition: background-color var(--ng-duration-fast) var(--ng-ease),
+              box-shadow var(--ng-duration-fast) var(--ng-ease) !important;
+}
+
+html.nyaa-glass-active table.torrent-list > tbody > tr:nth-of-type(even) {
+  background: rgba(255, 255, 255, 0.016) !important;
+}
+
+html.nyaa-glass-active[data-ng-theme="frosted"] table.torrent-list > tbody > tr:nth-of-type(even) {
+  background: rgba(15, 23, 42, 0.018) !important;
+}
+
+/* Semantic Row Status Colors: Trusted (success), Remake (danger), Batch (warning) */
+html.nyaa-glass-active table.torrent-list > tbody > tr.success,
+html.nyaa-glass-active body.dark table.torrent-list > tbody > tr.success {
+  background: var(--ng-trusted-bg) !important;
+}
+
+html.nyaa-glass-active table.torrent-list > tbody > tr.success > td:first-child {
+  box-shadow: inset 2.5px 0 0 0 var(--ng-trusted-border) !important;
+}
+
+html.nyaa-glass-active table.torrent-list > tbody > tr.danger,
+html.nyaa-glass-active body.dark table.torrent-list > tbody > tr.danger {
+  background: var(--ng-remake-bg) !important;
+}
+
+html.nyaa-glass-active table.torrent-list > tbody > tr.danger > td:first-child {
+  box-shadow: inset 2.5px 0 0 0 var(--ng-remake-border) !important;
+}
+
+html.nyaa-glass-active table.torrent-list > tbody > tr.warning,
+html.nyaa-glass-active body.dark table.torrent-list > tbody > tr.warning {
+  background: var(--ng-batch-bg) !important;
+}
+
+html.nyaa-glass-active table.torrent-list > tbody > tr.warning > td:first-child {
+  box-shadow: inset 2.5px 0 0 0 var(--ng-batch-border) !important;
+}
+
+/* Silky Row Hover Highlighting with Subtle Left Glow */
+html.nyaa-glass-active table.torrent-list > tbody > tr:hover,
+html.nyaa-glass-active body.dark table.torrent-list > tbody > tr:hover {
+  background: linear-gradient(90deg, rgba(var(--ng-accent-rgb), 0.12) 0%, rgba(255, 255, 255, 0.06) 35%, rgba(255, 255, 255, 0.02) 100%) !important;
+  transition: background 150ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+html.nyaa-glass-active table.torrent-list > tbody > tr:hover > td:first-child {
+  box-shadow: inset 2.5px 0 0 0 rgba(var(--ng-accent-rgb), 0.70) !important;
+}
+
+html.nyaa-glass-active table.torrent-list > tbody > tr.success:hover,
+html.nyaa-glass-active body.dark table.torrent-list > tbody > tr.success:hover {
+  background: var(--ng-trusted-hover) !important;
+}
+
+html.nyaa-glass-active table.torrent-list > tbody > tr.danger:hover,
+html.nyaa-glass-active body.dark table.torrent-list > tbody > tr.danger:hover {
+  background: var(--ng-remake-hover) !important;
+}
+
+html.nyaa-glass-active table.torrent-list > tbody > tr.warning:hover,
+html.nyaa-glass-active body.dark table.torrent-list > tbody > tr.warning:hover {
+  background: var(--ng-batch-hover) !important;
+}
+
+html.nyaa-glass-active table.torrent-list > tbody > tr:hover > td:first-child {
+  box-shadow: inset 2.5px 0 0 0 var(--ng-accent) !important;
+}
+
+/* Table Body Cells */
+html.nyaa-glass-active table.torrent-list > tbody > tr > td,
+html.nyaa-glass-active body.dark table.torrent-list > tbody > tr > td {
+  padding: 10.5px 10px !important;
+  background-color: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid var(--ng-border-subtle) !important;
+  vertical-align: middle !important;
+  color: var(--ng-text-secondary) !important;
+  font-size: 13.5px !important;
+}
+
+html.nyaa-glass-active table.torrent-list > tbody > tr:last-child > td,
+html.nyaa-glass-active body.dark table.torrent-list > tbody > tr:last-child > td {
+  border-bottom: none !important;
+}
+
+/* Column 1: Category Badge / Image (Desaturated & Framed in Cut Glass so Neon PNGs Look Chic) */
+html.nyaa-glass-active table.torrent-list > tbody > tr > td:first-child {
+  width: 88px;
+  text-align: center;
+  padding-left: 12px !important;
+}
+
+html.nyaa-glass-active table.torrent-list > tbody > tr > td:first-child > a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  border-radius: 8px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-top-color: rgba(255, 255, 255, 0.34);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 3px 9px rgba(0, 0, 0, 0.32);
+  transition: transform var(--ng-duration-fast) var(--ng-ease-spring),
+              box-shadow var(--ng-duration-fast) var(--ng-ease),
+              border-color var(--ng-duration-fast) var(--ng-ease);
+}
+
+html.nyaa-glass-active table.torrent-list img.category-icon,
+html.nyaa-glass-active table.torrent-list > tbody > tr > td:first-child img {
+  display: block;
+  border-radius: 6px !important;
+  filter: saturate(0.42) brightness(0.88) contrast(1.04) !important;
+  opacity: 0.88 !important;
+  transition: filter var(--ng-duration-fast) var(--ng-ease),
+              opacity var(--ng-duration-fast) var(--ng-ease) !important;
+}
+
+html.nyaa-glass-active table.torrent-list > tbody > tr:hover > td:first-child > a {
+  transform: translateY(-1px) scale(1.035);
+  border-color: rgba(255, 255, 255, 0.30);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 6px 14px rgba(0, 0, 0, 0.42);
+}
+
+html.nyaa-glass-active table.torrent-list > tbody > tr:hover img.category-icon,
+html.nyaa-glass-active table.torrent-list > tbody > tr:hover > td:first-child img {
+  filter: saturate(0.68) brightness(0.96) contrast(1.04) !important;
+  opacity: 0.96 !important;
+}
+
+/* Column 2: Torrent Title & Comment Badge (td[colspan="2"]) */
+html.nyaa-glass-active table.torrent-list > tbody > tr > td[colspan="2"],
+html.nyaa-glass-active table.torrent-list > tbody > tr > td.tr-name,
+html.nyaa-glass-active table.torrent-list > tbody > tr > td:nth-child(2) {
+  padding: 10.5px 14px !important;
+  line-height: 1.45 !important;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+html.nyaa-glass-active table.torrent-list > tbody > tr > td[colspan="2"] > a[href^="/view/"]:not(.comments),
+html.nyaa-glass-active table.torrent-list > tbody > tr > td:nth-child(2) > a[href^="/view/"]:not(.comments) {
+  color: var(--ng-text-primary) !important;
+  font-weight: 500 !important;
+  font-size: 13.5px !important;
+  letter-spacing: -0.005em;
+  transition: color var(--ng-duration-fast) var(--ng-ease) !important;
+}
+
+html.nyaa-glass-active table.torrent-list > tbody > tr:hover > td[colspan="2"] > a[href^="/view/"]:not(.comments),
+html.nyaa-glass-active table.torrent-list > tbody > tr:hover > td:nth-child(2) > a[href^="/view/"]:not(.comments) {
+  color: #ffffff !important;
+}
+
+html.nyaa-glass-active[data-ng-theme="frosted"] table.torrent-list > tbody > tr:hover > td[colspan="2"] > a[href^="/view/"]:not(.comments),
+html.nyaa-glass-active[data-ng-theme="frosted"] table.torrent-list > tbody > tr:hover > td:nth-child(2) > a[href^="/view/"]:not(.comments) {
+  color: var(--ng-accent) !important;
+}
+
+html.nyaa-glass-active table.torrent-list > tbody > tr > td[colspan="2"] > a[href^="/view/"]:not(.comments):hover,
+html.nyaa-glass-active table.torrent-list > tbody > tr > td:nth-child(2) > a[href^="/view/"]:not(.comments):hover {
+  color: var(--ng-accent-secondary) !important;
+}
+
+html.nyaa-glass-active table.torrent-list > tbody > tr > td[colspan="2"] > a[href^="/view/"]:not(.comments):visited,
+html.nyaa-glass-active table.torrent-list > tbody > tr > td:nth-child(2) > a[href^="/view/"]:not(.comments):visited {
+  color: var(--ng-text-muted) !important;
+}
+
+/* Comment Count Badge & Auxiliary Badges (including Nyaa-Enhancer star/status labels) */
+html.nyaa-glass-active table.torrent-list a.comments,
+html.nyaa-glass-active table.torrent-list td[colspan="2"] > :not(a[href^="/view/"]),
+html.nyaa-glass-active table.torrent-list .badge,
+html.nyaa-glass-active table.torrent-list .label,
+html.nyaa-glass-active table.torrent-list .btn-xs,
+html.nyaa-glass-active table.torrent-list td[colspan="2"] button {
+  float: right;
+  display: inline-flex !important;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px !important;
+  margin-left: 5px;
+  border-radius: var(--ng-radius-pill) !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.035) 100%) !important;
+  background-color: rgba(15, 23, 42, 0.45) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  border-top-color: rgba(255, 255, 255, 0.26) !important;
+  color: var(--ng-text-secondary) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 2px 4px rgba(0, 0, 0, 0.20) !important;
+  transition: transform var(--ng-duration-fast) var(--ng-ease-spring),
+              background-color var(--ng-duration-fast) var(--ng-ease),
+              border-color var(--ng-duration-fast) var(--ng-ease) !important;
+}
+
+html.nyaa-glass-active table.torrent-list a.comments:hover,
+html.nyaa-glass-active table.torrent-list td[colspan="2"] > :not(a[href^="/view/"]):hover,
+html.nyaa-glass-active table.torrent-list .label:hover,
+html.nyaa-glass-active table.torrent-list .btn-xs:hover {
+  background: rgba(255, 255, 255, 0.18) !important;
+  border-color: rgba(255, 255, 255, 0.30) !important;
+  color: var(--ng-text-primary) !important;
+  transform: translateY(-1px);
+}
+
+/* Column 3: Precision Cut-Glass Download (.torrent), Magnet, and Extension Action Squircles */
+html.nyaa-glass-active table.torrent-list > tbody > tr > td:nth-last-child(6),
+html.nyaa-glass-active body.dark table.torrent-list > tbody > tr > td:nth-last-child(6) {
+  white-space: nowrap !important;
+  width: auto;
+  text-align: center;
+}
+
+html.nyaa-glass-active table.torrent-list > tbody > tr > td:nth-last-child(6) > a,
+html.nyaa-glass-active table.torrent-list > tbody > tr > td:nth-last-child(6) > button {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  margin: 0 3px;
+  padding: 0 !important;
+  border-radius: 8.5px !important;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.035) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-top-color: rgba(255, 255, 255, 0.30) !important;
+  color: var(--ng-text-secondary) !important;
+  font-size: 13px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20), 0 2px 6px rgba(0, 0, 0, 0.25) !important;
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+              background-color 160ms ease,
+              border-color 160ms ease,
+              color 160ms ease,
+              box-shadow 160ms ease !important;
+}
+
+html.nyaa-glass-active table.torrent-list > tbody > tr > td:nth-last-child(6) > a:hover,
+html.nyaa-glass-active table.torrent-list > tbody > tr > td:nth-last-child(6) > button:hover {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.08) 100%) !important;
+  border-color: rgba(255, 255, 255, 0.30) !important;
+  border-top-color: rgba(255, 255, 255, 0.48) !important;
+  color: var(--ng-text-primary) !important;
+  transform: translateY(-2px) scale(1.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 16px -2px rgba(0, 0, 0, 0.42) !important;
+}
+
+/* Distinct Emerald Glass for Download (.torrent) */
+html.nyaa-glass-active table.torrent-list > tbody > tr > td:nth-last-child(6) > a[href*="/download/"],
+html.nyaa-glass-active table.torrent-list > tbody > tr > td:nth-last-child(6) > a[href$=".torrent"] {
+  background: rgba(16, 185, 129, 0.10) !important;
+  border-color: rgba(16, 185, 129, 0.24) !important;
+  border-top-color: rgba(16, 185, 129, 0.45) !important;
+  color: #34d399 !important;
+}
+
+html.nyaa-glass-active table.torrent-list > tbody > tr > td:nth-last-child(6) > a[href*="/download/"]:hover,
+html.nyaa-glass-active table.torrent-list > tbody > tr > td:nth-last-child(6) > a[href$=".torrent"]:hover {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.32) 0%, rgba(16, 185, 129, 0.16) 100%) !important;
+  border-color: rgba(16, 185, 129, 0.60) !important;
+  border-top-color: rgba(255, 255, 255, 0.50) !important;
+  color: #a7f3d0 !important;
+  transform: translateY(-2px) scale(1.10);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 18px -2px rgba(16, 185, 129, 0.50) !important;
+}
+
+/* Distinct Amethyst / Violet Glass for Magnet */
+html.nyaa-glass-active table.torrent-list > tbody > tr > td:nth-last-child(6) > a[href^="magnet:"] {
+  background: rgba(192, 132, 252, 0.10) !important;
+  border-color: rgba(192, 132, 252, 0.24) !important;
+  border-top-color: rgba(192, 132, 252, 0.45) !important;
+  color: #c084fc !important;
+}
+
+html.nyaa-glass-active table.torrent-list > tbody > tr > td:nth-last-child(6) > a[href^="magnet:"]:hover {
+  background: linear-gradient(135deg, rgba(192, 132, 252, 0.32) 0%, rgba(192, 132, 252, 0.16) 100%) !important;
+  border-color: rgba(192, 132, 252, 0.60) !important;
+  border-top-color: rgba(255, 255, 255, 0.50) !important;
+  color: #e9d5ff !important;
+  transform: translateY(-2px) scale(1.10);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 18px -2px rgba(192, 132, 252, 0.50) !important;
+}
+
+html.nyaa-glass-active table.torrent-list > tbody > tr > td:nth-last-child(6) > a:active,
+html.nyaa-glass-active table.torrent-list > tbody > tr > td:nth-last-child(6) > button:active {
+  transform: scale(0.92) !important;
+}
+
+/* Seeders / Leechers / Completed Stat Pills */
+html.nyaa-glass-active .ng-stat-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  padding: 2px 7.5px;
+  border-radius: 9999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  font-family: var(--ng-font-mono);
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 140ms ease;
+}
+
+html.nyaa-glass-active .ng-stat-pill:hover {
+  transform: scale(1.08);
+}
+
+html.nyaa-glass-active .ng-stat-seed {
+  background: rgba(16, 185, 129, 0.12) !important;
+  color: #34d399 !important;
+  border: 1px solid rgba(16, 185, 129, 0.28) !important;
+  box-shadow: 0 1px 4px rgba(16, 185, 129, 0.15);
+}
+
+html.nyaa-glass-active .ng-stat-leech {
+  background: rgba(244, 63, 94, 0.12) !important;
+  color: #fb7185 !important;
+  border: 1px solid rgba(244, 63, 94, 0.28) !important;
+  box-shadow: 0 1px 4px rgba(244, 63, 94, 0.15);
+}
+
+html.nyaa-glass-active .ng-stat-completed {
+  background: rgba(148, 163, 184, 0.10) !important;
+  color: #cbd5e1 !important;
+  border: 1px solid rgba(148, 163, 184, 0.20) !important;
+}
+
+/* Column 4 & 5: File Size and Date (Matches body.dark specificity) */
+html.nyaa-glass-active table.torrent-list > tbody > tr > td:nth-last-child(5),
+html.nyaa-glass-active body.dark table.torrent-list > tbody > tr > td:nth-last-child(5),
+html.nyaa-glass-active table.torrent-list > tbody > tr > td:nth-last-child(4),
+html.nyaa-glass-active body.dark table.torrent-list > tbody > tr > td:nth-last-child(4) {
+  white-space: nowrap !important;
+  font-variant-numeric: tabular-nums;
+  color: var(--ng-text-muted) !important;
+  font-size: 12.5px !important;
+}
+
+/* Column 6, 7, 8: Seeders, Leechers, Completed Downloads (Matches body.dark specificity) */
+html.nyaa-glass-active table.torrent-list > tbody > tr > td:nth-last-child(3),
+html.nyaa-glass-active body.dark table.torrent-list > tbody > tr > td:nth-last-child(3),
+html.nyaa-glass-active table.torrent-list > tbody > tr > td:nth-last-child(2),
+html.nyaa-glass-active body.dark table.torrent-list > tbody > tr > td:nth-last-child(2),
+html.nyaa-glass-active table.torrent-list > tbody > tr > td:nth-last-child(1),
+html.nyaa-glass-active body.dark table.torrent-list > tbody > tr > td:nth-last-child(1) {
+  white-space: nowrap !important;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600 !important;
+  font-size: 12.5px !important;
+}
+
+html.nyaa-glass-active table.torrent-list > tbody > tr > td:nth-last-child(3),
+html.nyaa-glass-active body.dark table.torrent-list > tbody > tr > td:nth-last-child(3) {
+  color: var(--ng-seeders-text) !important;
+}
+
+html.nyaa-glass-active table.torrent-list > tbody > tr > td:nth-last-child(2),
+html.nyaa-glass-active body.dark table.torrent-list > tbody > tr > td:nth-last-child(2) {
+  color: var(--ng-leechers-text) !important;
+}
+
+html.nyaa-glass-active table.torrent-list > tbody > tr > td:nth-last-child(1),
+html.nyaa-glass-active body.dark table.torrent-list > tbody > tr > td:nth-last-child(1) {
+  color: var(--ng-completed-text) !important;
+}
+
+/* --------------------------------------------------------------------------
+   6. Chic Cut-Glass Buttons & Interactive Controls
+   -------------------------------------------------------------------------- */
+html.nyaa-glass-active .btn {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: var(--ng-radius-sm) !important;
+  font-family: var(--ng-font-sans) !important;
+  font-weight: 500 !important;
+  font-size: 13px;
+  padding: 7px 15px;
+  border: 1px solid var(--ng-border) !important;
+  border-top-color: var(--ng-border-top) !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 100%) !important;
+  color: var(--ng-text-primary) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 3px 10px -2px rgba(0, 0, 0, 0.32) !important;
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+              background-color 160ms ease,
+              border-color 160ms ease,
+              box-shadow 160ms ease,
+              color 160ms ease !important;
+}
+
+html.nyaa-glass-active .btn:hover,
+html.nyaa-glass-active .btn:focus {
+  transform: translateY(-2px) scale(1.02);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.07) 100%) !important;
+  border-color: var(--ng-border-strong) !important;
+  border-top-color: rgba(255, 255, 255, 0.45) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 8px 20px -3px rgba(0, 0, 0, 0.45) !important;
+  color: #ffffff !important;
+}
+
+html.nyaa-glass-active .btn:active {
+  transform: scale(0.96) translateY(0.5px) !important;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.30), 0 1px 2px rgba(0, 0, 0, 0.20) !important;
+  transition-duration: 80ms !important;
+}
+
+/* Primary Action Button (Luminous Frosted Accent Pill) */
+html.nyaa-glass-active .btn.btn-primary {
+  background: linear-gradient(135deg, rgba(var(--ng-accent-rgb), 0.32) 0%, rgba(var(--ng-accent-rgb), 0.16) 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(var(--ng-accent-rgb), 0.45) !important;
+  border-top-color: rgba(255, 255, 255, 0.45) !important;
+  font-weight: 600 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 14px -2px rgba(var(--ng-accent-rgb), 0.30) !important;
+}
+
+html.nyaa-glass-active .btn.btn-primary:hover,
+html.nyaa-glass-active .btn.btn-primary:focus {
+  background: linear-gradient(135deg, rgba(var(--ng-accent-rgb), 0.44) 0%, rgba(var(--ng-accent-rgb), 0.24) 100%) !important;
+  border-color: rgba(var(--ng-accent-rgb), 0.65) !important;
+  border-top-color: rgba(255, 255, 255, 0.55) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 8px 24px -2px rgba(var(--ng-accent-rgb), 0.48) !important;
+  color: #ffffff !important;
+}
+
+/* Semantic Emerald Glass Button (Subscribe / Trusted) */
+html.nyaa-glass-active .btn.btn-success {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.28) 0%, rgba(16, 185, 129, 0.14) 100%) !important;
+  border: 1px solid rgba(16, 185, 129, 0.42) !important;
+  border-top-color: rgba(255, 255, 255, 0.40) !important;
+  color: #6ee7b7 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), 0 4px 14px -2px rgba(16, 185, 129, 0.30) !important;
+}
+
+html.nyaa-glass-active .btn.btn-success:hover,
+html.nyaa-glass-active .btn.btn-success:focus {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.38) 0%, rgba(16, 185, 129, 0.20) 100%) !important;
+  border-color: rgba(16, 185, 129, 0.60) !important;
+  border-top-color: rgba(255, 255, 255, 0.50) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 8px 24px -2px rgba(16, 185, 129, 0.45) !important;
+  color: #a7f3d0 !important;
+}
+
+/* Semantic Crimson / Rose Glass Button (Delete / Report) */
+html.nyaa-glass-active .btn.btn-danger {
+  background: linear-gradient(135deg, rgba(244, 63, 94, 0.28) 0%, rgba(244, 63, 94, 0.14) 100%) !important;
+  border: 1px solid rgba(244, 63, 94, 0.42) !important;
+  border-top-color: rgba(255, 255, 255, 0.40) !important;
+  color: #fda4af !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), 0 4px 14px -2px rgba(244, 63, 94, 0.30) !important;
+}
+
+html.nyaa-glass-active .btn.btn-danger:hover,
+html.nyaa-glass-active .btn.btn-danger:focus {
+  background: linear-gradient(135deg, rgba(244, 63, 94, 0.38) 0%, rgba(244, 63, 94, 0.20) 100%) !important;
+  border-color: rgba(244, 63, 94, 0.60) !important;
+  border-top-color: rgba(255, 255, 255, 0.50) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 8px 24px -2px rgba(244, 63, 94, 0.45) !important;
+  color: #fecdd3 !important;
+}
+
+/* Semantic Amber Glass Button */
+html.nyaa-glass-active .btn.btn-warning {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.28) 0%, rgba(245, 158, 11, 0.14) 100%) !important;
+  border: 1px solid rgba(245, 158, 11, 0.42) !important;
+  border-top-color: rgba(255, 255, 255, 0.40) !important;
+  color: #fde68a !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), 0 4px 14px -2px rgba(245, 158, 11, 0.30) !important;
+}
+
+html.nyaa-glass-active .btn.btn-warning:hover,
+html.nyaa-glass-active .btn.btn-warning:focus {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.38) 0%, rgba(245, 158, 11, 0.20) 100%) !important;
+  border-color: rgba(245, 158, 11, 0.60) !important;
+  border-top-color: rgba(255, 255, 255, 0.50) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 8px 24px -2px rgba(245, 158, 11, 0.45) !important;
+  color: #fef3c7 !important;
+}
+
+/* Semantic Sky Cyan Glass Button */
+html.nyaa-glass-active .btn.btn-info {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.28) 0%, rgba(56, 189, 248, 0.14) 100%) !important;
+  border: 1px solid rgba(56, 189, 248, 0.42) !important;
+  border-top-color: rgba(255, 255, 255, 0.40) !important;
+  color: #7dd3fc !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), 0 4px 14px -2px rgba(56, 189, 248, 0.30) !important;
+}
+
+html.nyaa-glass-active .btn.btn-info:hover,
+html.nyaa-glass-active .btn.btn-info:focus {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.38) 0%, rgba(56, 189, 248, 0.20) 100%) !important;
+  border-color: rgba(56, 189, 248, 0.60) !important;
+  border-top-color: rgba(255, 255, 255, 0.50) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 8px 24px -2px rgba(56, 189, 248, 0.45) !important;
+  color: #bae6fd !important;
+}
+
+/* Default Smoked Quartz Glass Button */
+html.nyaa-glass-active .btn.btn-default {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  border-top-color: rgba(255, 255, 255, 0.30) !important;
+  color: var(--ng-text-primary) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20), 0 4px 12px -2px rgba(0, 0, 0, 0.35) !important;
+}
+
+html.nyaa-glass-active .btn.btn-default:hover,
+html.nyaa-glass-active .btn.btn-default:focus {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.08) 100%) !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+  border-top-color: rgba(255, 255, 255, 0.45) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 8px 20px -3px rgba(0, 0, 0, 0.45) !important;
+}
+
+html.nyaa-glass-active .btn[disabled],
+html.nyaa-glass-active .btn.disabled {
+  opacity: 0.45 !important;
+  pointer-events: none !important;
+  transform: none !important;
+}
+
+/* Torrent View Page Action Links (Download Torrent / Magnet / Report in .panel-footer) */
+html.nyaa-glass-active .panel-footer,
+html.nyaa-glass-active body.dark .panel-footer {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 13px 18px !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.02) 100%) !important;
+  border-top: 1px solid var(--ng-border) !important;
+}
+
+/* Base Interactive Glass Pill for All .panel-footer Links & Buttons */
+html.nyaa-glass-active .panel-footer > a,
+html.nyaa-glass-active .panel-footer a.card-footer-item,
+html.nyaa-glass-active .panel-footer > button:not(.btn) {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  padding: 8.5px 18px !important;
+  margin: 0 !important;
+  border-radius: 10px !important;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-top-color: rgba(255, 255, 255, 0.36) !important;
+  color: var(--ng-text-primary) !important;
+  font-family: var(--ng-font-sans) !important;
+  font-weight: 600 !important;
+  font-size: 13.5px !important;
+  letter-spacing: -0.01em;
+  text-decoration: none !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 4px 14px -2px rgba(0, 0, 0, 0.35) !important;
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+              background 180ms ease,
+              border-color 180ms ease,
+              box-shadow 180ms ease,
+              color 180ms ease !important;
+}
+
+/* Shimmer / Specular Sweep Effect on Hover */
+html.nyaa-glass-active .panel-footer > a::before,
+html.nyaa-glass-active .panel-footer a.card-footer-item::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.18) 50%,
+    transparent 100%
+  );
+  transform: skewX(-20deg);
+  transition: left 420ms cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+html.nyaa-glass-active .panel-footer > a:hover::before,
+html.nyaa-glass-active .panel-footer a.card-footer-item:hover::before {
+  left: 140%;
+}
+
+/* Icon Animation inside Footer Action Buttons */
+html.nyaa-glass-active .panel-footer > a i,
+html.nyaa-glass-active .panel-footer > a svg,
+html.nyaa-glass-active .panel-footer a.card-footer-item i,
+html.nyaa-glass-active .panel-footer a.card-footer-item svg {
+  transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1), filter 180ms ease !important;
+}
+
+html.nyaa-glass-active .panel-footer > a:hover,
+html.nyaa-glass-active .panel-footer a.card-footer-item:hover {
+  transform: translateY(-2.5px) scale(1.03) !important;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.22) 0%, rgba(var(--ng-accent-rgb), 0.18) 100%) !important;
+  border-color: rgba(var(--ng-accent-rgb), 0.55) !important;
+  border-top-color: rgba(255, 255, 255, 0.55) !important;
+  color: #ffffff !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    0 10px 24px -4px rgba(0, 0, 0, 0.50),
+    0 0 18px -2px rgba(var(--ng-accent-rgb), 0.35) !important;
+}
+
+/* 1. Download Torrent Button — Luminous Emerald / Accent Crystal Pill */
+html.nyaa-glass-active .panel-footer > a[href*="/download/"],
+html.nyaa-glass-active .panel-footer > a[href$=".torrent"],
+html.nyaa-glass-active .panel-footer a.card-footer-item[href*="/download/"] {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.24) 0%, rgba(16, 185, 129, 0.10) 100%) !important;
+  border: 1px solid rgba(16, 185, 129, 0.38) !important;
+  border-top-color: rgba(110, 231, 183, 0.55) !important;
+  color: #a7f3d0 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.30),
+    0 4px 16px -2px rgba(16, 185, 129, 0.25) !important;
+}
+
+html.nyaa-glass-active .panel-footer > a[href*="/download/"]:hover,
+html.nyaa-glass-active .panel-footer > a[href$=".torrent"]:hover,
+html.nyaa-glass-active .panel-footer a.card-footer-item[href*="/download/"]:hover {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.38) 0%, rgba(16, 185, 129, 0.20) 100%) !important;
+  border-color: rgba(52, 211, 153, 0.68) !important;
+  border-top-color: rgba(255, 255, 255, 0.65) !important;
+  color: #ffffff !important;
+  text-shadow: 0 0 12px rgba(110, 231, 183, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.48),
+    0 10px 26px -3px rgba(16, 185, 129, 0.45),
+    0 0 20px -2px rgba(16, 185, 129, 0.35) !important;
+}
+
+html.nyaa-glass-active .panel-footer > a[href*="/download/"]:hover i,
+html.nyaa-glass-active .panel-footer > a[href*="/download/"]:hover svg,
+html.nyaa-glass-active .panel-footer > a[href$=".torrent"]:hover i,
+html.nyaa-glass-active .panel-footer > a[href$=".torrent"]:hover svg {
+  transform: translateY(1.5px) scale(1.12) !important;
+  filter: drop-shadow(0 0 6px rgba(110, 231, 183, 0.75));
+}
+
+/* 2. Magnet Button — Luminous Amethyst / Violet Crystal Pill */
+html.nyaa-glass-active .panel-footer > a[href^="magnet:"],
+html.nyaa-glass-active .panel-footer a.card-footer-item[href^="magnet:"] {
+  background: linear-gradient(135deg, rgba(192, 132, 252, 0.24) 0%, rgba(139, 92, 246, 0.10) 100%) !important;
+  border: 1px solid rgba(192, 132, 252, 0.38) !important;
+  border-top-color: rgba(216, 180, 254, 0.55) !important;
+  color: #e9d5ff !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.30),
+    0 4px 16px -2px rgba(168, 85, 247, 0.25) !important;
+}
+
+html.nyaa-glass-active .panel-footer > a[href^="magnet:"]:hover,
+html.nyaa-glass-active .panel-footer a.card-footer-item[href^="magnet:"]:hover {
+  background: linear-gradient(135deg, rgba(192, 132, 252, 0.38) 0%, rgba(139, 92, 246, 0.22) 100%) !important;
+  border-color: rgba(192, 132, 252, 0.68) !important;
+  border-top-color: rgba(255, 255, 255, 0.65) !important;
+  color: #ffffff !important;
+  text-shadow: 0 0 12px rgba(216, 180, 254, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.48),
+    0 10px 26px -3px rgba(168, 85, 247, 0.45),
+    0 0 20px -2px rgba(192, 132, 252, 0.35) !important;
+}
+
+html.nyaa-glass-active .panel-footer > a[href^="magnet:"]:hover i,
+html.nyaa-glass-active .panel-footer > a[href^="magnet:"]:hover svg,
+html.nyaa-glass-active .panel-footer a.card-footer-item[href^="magnet:"]:hover i,
+html.nyaa-glass-active .panel-footer a.card-footer-item[href^="magnet:"]:hover svg {
+  transform: rotate(-12deg) scale(1.14) !important;
+  filter: drop-shadow(0 0 6px rgba(216, 180, 254, 0.75));
+}
+
+/* Tactile Press State */
+html.nyaa-glass-active .panel-footer > a:active,
+html.nyaa-glass-active .panel-footer a.card-footer-item:active {
+  transform: translateY(0) scale(0.96) !important;
+  transition-duration: 80ms !important;
+}
+
+/* Divider Badge ("or") between Download Torrent and Magnet */
+html.nyaa-glass-active .panel-footer .ng-footer-or-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ng-text-muted);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  user-select: none;
+}
+
+/* Frosted Light Theme Adjustments for View Page Footer Buttons */
+html.nyaa-glass-active[data-ng-theme="frosted"] .panel-footer > a[href*="/download/"],
+html.nyaa-glass-active[data-ng-theme="frosted"] .panel-footer > a[href$=".torrent"] {
+  color: #047857 !important;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.18) 0%, rgba(16, 185, 129, 0.08) 100%) !important;
+}
+html.nyaa-glass-active[data-ng-theme="frosted"] .panel-footer > a[href*="/download/"]:hover,
+html.nyaa-glass-active[data-ng-theme="frosted"] .panel-footer > a[href$=".torrent"]:hover {
+  color: #065f46 !important;
+  text-shadow: none;
+}
+html.nyaa-glass-active[data-ng-theme="frosted"] .panel-footer > a[href^="magnet:"] {
+  color: #6d28d9 !important;
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.18) 0%, rgba(139, 92, 246, 0.08) 100%) !important;
+}
+html.nyaa-glass-active[data-ng-theme="frosted"] .panel-footer > a[href^="magnet:"]:hover {
+  color: #5b21b6 !important;
+  text-shadow: none;
+}
+
+/* --------------------------------------------------------------------------
+   7. Cut-Glass Pagination System
+   -------------------------------------------------------------------------- */
+html.nyaa-glass-active ul.pagination {
+  position: relative;
+  z-index: 1;
+  display: inline-flex !important;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px !important;
+  margin: 14px 0 24px 0 !important;
+  background: var(--ng-surface) !important;
+  backdrop-filter: blur(var(--ng-blur-lg)) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(var(--ng-blur-lg)) saturate(180%) !important;
+  border: 1px solid var(--ng-border) !important;
+  border-top-color: var(--ng-border-top) !important;
+  border-radius: 14px !important;
+  box-shadow: var(--ng-shadow-md) !important;
+}
+
+html.nyaa-glass-active ul.pagination > li {
+  display: inline-flex;
+}
+
+html.nyaa-glass-active ul.pagination > li > a,
+html.nyaa-glass-active ul.pagination > li > span {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 10px !important;
+  margin: 0 !important;
+  border-radius: 8.5px !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  color: var(--ng-text-secondary) !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  font-variant-numeric: tabular-nums;
+  transition: transform var(--ng-duration-fast) var(--ng-ease-spring),
+              background-color var(--ng-duration-fast) var(--ng-ease),
+              border-color var(--ng-duration-fast) var(--ng-ease),
+              color var(--ng-duration-fast) var(--ng-ease),
+              box-shadow var(--ng-duration-fast) var(--ng-ease) !important;
+}
+
+html.nyaa-glass-active ul.pagination > li > a:hover,
+html.nyaa-glass-active ul.pagination > li > a:focus {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 100%) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  border-top-color: rgba(255, 255, 255, 0.28) !important;
+  color: var(--ng-text-primary) !important;
+  transform: translateY(-1.5px);
+}
+
+html.nyaa-glass-active ul.pagination > li.active > a,
+html.nyaa-glass-active ul.pagination > li.active > span,
+html.nyaa-glass-active ul.pagination > li.active > a:hover,
+html.nyaa-glass-active ul.pagination > li.active > span:hover {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.19) 0%, rgba(var(--ng-accent-rgb), 0.16) 100%) !important;
+  border-color: rgba(255, 255, 255, 0.24) !important;
+  border-top-color: rgba(255, 255, 255, 0.40) !important;
+  color: var(--ng-text-primary) !important;
+  font-weight: 600 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 4px 12px -2px rgba(0, 0, 0, 0.32) !important;
+}
+
+html.nyaa-glass-active ul.pagination > li.disabled > a,
+html.nyaa-glass-active ul.pagination > li.disabled > span,
+html.nyaa-glass-active ul.pagination > li.disabled > a:hover,
+html.nyaa-glass-active ul.pagination > li.disabled > span:hover {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: var(--ng-text-subtle) !important;
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+html.nyaa-glass-active .pagination-page-info {
+  color: var(--ng-text-muted) !important;
+  font-size: 12.5px !important;
+  margin-bottom: 8px;
+}
+
+/* --------------------------------------------------------------------------
+   8. Panels, Cards, View Pages, Alerts, Forms, Modals & Footer
+   -------------------------------------------------------------------------- */
+html.nyaa-glass-active .panel,
+html.nyaa-glass-active body.dark .panel {
+  position: relative;
+  z-index: 1;
+  background: var(--ng-surface) !important;
+  backdrop-filter: blur(var(--ng-blur-lg)) saturate(180%) brightness(1.08) !important;
+  -webkit-backdrop-filter: blur(var(--ng-blur-lg)) saturate(180%) brightness(1.08) !important;
+  border: 1px solid var(--ng-border) !important;
+  border-top-color: var(--ng-border-top) !important;
+  border-left-color: var(--ng-border-left) !important;
+  border-radius: var(--ng-radius-lg) !important;
+  box-shadow: var(--ng-shadow-md) !important;
+  margin-bottom: 22px !important;
+  overflow: hidden;
+}
+
+html.nyaa-glass-active .panel > .panel-heading,
+html.nyaa-glass-active body.dark .panel > .panel-heading {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.03) 100%) !important;
+  border-bottom: 1px solid var(--ng-border) !important;
+  color: var(--ng-text-primary) !important;
+  padding: 14px 18px !important;
+}
+
+html.nyaa-glass-active .panel-title {
+  font-size: 15.5px !important;
+  font-weight: 600 !important;
+  color: var(--ng-text-primary) !important;
+  line-height: 1.4 !important;
+}
+
+html.nyaa-glass-active .panel-body {
+  padding: 18px !important;
+  color: var(--ng-text-secondary) !important;
+}
+
+html.nyaa-glass-active .panel-footer,
+html.nyaa-glass-active body.dark .panel-footer {
+  background: rgba(255, 255, 255, 0.035) !important;
+  border-top: 1px solid var(--ng-border) !important;
+  padding: 12px 18px !important;
+}
+
+/* Info Hash & Code Blocks */
+html.nyaa-glass-active kbd,
+html.nyaa-glass-active code,
+html.nyaa-glass-active pre {
+  font-family: var(--ng-font-mono) !important;
+  background: var(--ng-surface-input) !important;
+  color: var(--ng-text-primary) !important;
+  border: 1px solid var(--ng-border) !important;
+  border-radius: var(--ng-radius-xs) !important;
+  box-shadow: none !important;
+}
+
+html.nyaa-glass-active kbd {
+  padding: 3px 8px !important;
+  font-size: 12px !important;
+}
+
+html.nyaa-glass-active pre {
+  padding: 14px !important;
+  border-radius: var(--ng-radius-md) !important;
+}
+
+/* File Tree on Torrent View Page */
+html.nyaa-glass-active .torrent-file-list ul {
+  list-style: none;
+  padding-left: 20px;
+}
+
+html.nyaa-glass-active .torrent-file-list li {
+  padding: 4px 0;
+  color: var(--ng-text-secondary);
+}
+
+html.nyaa-glass-active .torrent-file-list .file-size {
+  color: var(--ng-text-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  margin-left: 6px;
+}
+
+/* Comments Section */
+html.nyaa-glass-active .comment-panel {
+  background: var(--ng-surface-soft) !important;
+  border: 1px solid var(--ng-border) !important;
+  border-radius: var(--ng-radius-md) !important;
+  margin-bottom: 14px !important;
+}
+
+html.nyaa-glass-active .avatar {
+  border-radius: var(--ng-radius-md) !important;
+  border: 1px solid var(--ng-border-strong);
+  box-shadow: var(--ng-shadow-sm);
+}
+
+/* Alerts & Informational Banners */
+html.nyaa-glass-active .alert {
+  position: relative;
+  z-index: 1;
+  background: var(--ng-surface) !important;
+  backdrop-filter: blur(var(--ng-blur-md)) saturate(175%) !important;
+  -webkit-backdrop-filter: blur(var(--ng-blur-md)) saturate(175%) !important;
+  border: 1px solid var(--ng-border) !important;
+  border-top-color: var(--ng-border-top) !important;
+  border-left-width: 3px !important;
+  border-radius: var(--ng-radius-md) !important;
+  color: var(--ng-text-primary) !important;
+  box-shadow: var(--ng-shadow-sm) !important;
+  padding: 13px 18px !important;
+}
+
+html.nyaa-glass-active .alert-info {
+  border-left-color: var(--ng-accent) !important;
+}
+
+html.nyaa-glass-active .alert-success {
+  border-left-color: var(--ng-trusted-border) !important;
+}
+
+html.nyaa-glass-active .alert-warning {
+  border-left-color: var(--ng-batch-border) !important;
+}
+
+html.nyaa-glass-active .alert-danger {
+  border-left-color: var(--ng-remake-border) !important;
+}
+
+/* General Form Controls */
+html.nyaa-glass-active .form-control:not(.search-bar) {
+  background-color: var(--ng-surface-input) !important;
+  color: var(--ng-text-primary) !important;
+  border: 1px solid var(--ng-border-strong) !important;
+  border-radius: var(--ng-radius-sm) !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.20) !important;
+  transition: border-color var(--ng-duration-fast) var(--ng-ease),
+              box-shadow var(--ng-duration-fast) var(--ng-ease) !important;
+}
+
+html.nyaa-glass-active .form-control:not(.search-bar):focus {
+  border-color: rgba(var(--ng-accent-rgb), 0.55) !important;
+  box-shadow: 0 0 0 3px rgba(var(--ng-accent-rgb), 0.16) !important;
+}
+
+/* Modals */
+html.nyaa-glass-active .modal-content {
+  background: var(--ng-surface-strong) !important;
+  backdrop-filter: blur(var(--ng-blur-lg)) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(var(--ng-blur-lg)) saturate(180%) !important;
+  border: 1px solid var(--ng-border-strong) !important;
+  border-top-color: var(--ng-border-top) !important;
+  border-radius: var(--ng-radius-lg) !important;
+  box-shadow: var(--ng-shadow-lg) !important;
+  color: var(--ng-text-primary) !important;
+}
+
+html.nyaa-glass-active .modal-header,
+html.nyaa-glass-active .modal-footer {
+  border-color: var(--ng-border) !important;
+}
+
+/* Footer */
+html.nyaa-glass-active footer {
+  position: relative;
+  z-index: 1;
+  max-width: 1340px;
+  width: 95%;
+  margin: 32px auto 12px auto !important;
+  padding: 16px 24px !important;
+  background: var(--ng-surface-soft) !important;
+  backdrop-filter: blur(var(--ng-blur-md)) saturate(175%) !important;
+  -webkit-backdrop-filter: blur(var(--ng-blur-md)) saturate(175%) !important;
+  border: 1px solid var(--ng-border) !important;
+  border-top-color: var(--ng-border-top) !important;
+  border-radius: var(--ng-radius-lg) !important;
+  color: var(--ng-text-muted) !important;
+  font-size: 12.5px !important;
+}
+
+html.nyaa-glass-active footer p {
+  margin: 4px 0 !important;
+}
+
+/* --------------------------------------------------------------------------
+   9. Responsive Design & High-Specificity Bootstrap 3 Visibility Guardrails
+   -------------------------------------------------------------------------- */
+@media (min-width: 992px) and (max-width: 1199px) {
+  html.nyaa-glass-active #navbar .navbar-form .input-group.search-container > input.search-bar,
+  html.nyaa-glass-active #navbar .navbar-form .input-group.search-container > input.form-control[name="q"] {
+    width: 135px !important;
+    min-width: 95px !important;
+    flex-basis: 135px !important;
+  }
+}
+
+@media (max-width: 991px) {
+  html.nyaa-glass-active body,
+  html.nyaa-glass-active body.dark {
+    padding-top: 80px !important;
+  }
+
+  html.nyaa-glass-active nav.navbar > .container {
+    flex-wrap: wrap !important;
+  }
+
+  html.nyaa-glass-active nav.navbar .navbar-header {
+    width: 100% !important;
+    justify-content: space-between !important;
+  }
+
+  html.nyaa-glass-active nav.navbar #navbar.navbar-collapse.collapse:not(.in),
+  html.nyaa-glass-active nav.navbar .navbar-collapse.collapse:not(.in) {
+    display: none !important;
+  }
+
+  html.nyaa-glass-active nav.navbar #navbar.navbar-collapse.collapse.in,
+  html.nyaa-glass-active nav.navbar .navbar-collapse.collapse.in {
+    display: block !important;
+    width: 100% !important;
+    padding: 12px 0 !important;
+    margin-top: 8px !important;
+    border-top: 1px solid var(--ng-border) !important;
+  }
+
+  html.nyaa-glass-active #navbar .navbar-nav,
+  html.nyaa-glass-active .navbar-nav {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    width: 100% !important;
+  }
+
+  html.nyaa-glass-active #navbar .navbar-nav > li,
+  html.nyaa-glass-active #navbar .navbar-nav > li > a {
+    width: 100% !important;
+    justify-content: flex-start !important;
+  }
+}
+
+@media (max-width: 768px) {
+  html.nyaa-glass-active body > .container {
+    width: 98% !important;
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+
+  html.nyaa-glass-active .ng-search-kbd-hint {
+    display: none !important;
+  }
+
+  html.nyaa-glass-active table.torrent-list > tbody > tr > td[colspan="2"] {
+    min-width: 240px;
+  }
+
+  html.nyaa-glass-active ul.pagination {
+    padding: 6px 8px !important;
+    gap: 4px;
+    max-width: 100%;
+  }
+
+  html.nyaa-glass-active ul.pagination > li > a,
+  html.nyaa-glass-active ul.pagination > li > span {
+    min-width: 32px;
+    height: 32px;
+    padding: 0 8px !important;
+    font-size: 12.5px !important;
+  }
+}
+
+/* High-Specificity (#navbar + body) Bootstrap 3 Responsive Visibility Guardrails */
+@media (max-width: 767px) {
+  html.nyaa-glass-active #navbar .hidden-xs,
+  html.nyaa-glass-active .hidden-xs,
+  html.nyaa-glass-active #navbar .visible-sm:not(.visible-xs),
+  html.nyaa-glass-active .visible-sm:not(.visible-xs),
+  html.nyaa-glass-active #navbar .visible-md:not(.visible-xs),
+  html.nyaa-glass-active .visible-md:not(.visible-xs),
+  html.nyaa-glass-active #navbar .visible-lg:not(.visible-xs),
+  html.nyaa-glass-active .visible-lg:not(.visible-xs) {
+    display: none !important;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 991px) {
+  html.nyaa-glass-active #navbar .hidden-sm,
+  html.nyaa-glass-active .hidden-sm,
+  html.nyaa-glass-active #navbar .visible-xs:not(.visible-sm),
+  html.nyaa-glass-active .visible-xs:not(.visible-sm),
+  html.nyaa-glass-active #navbar .visible-md:not(.visible-sm),
+  html.nyaa-glass-active .visible-md:not(.visible-sm),
+  html.nyaa-glass-active #navbar .visible-lg:not(.visible-sm),
+  html.nyaa-glass-active .visible-lg:not(.visible-sm) {
+    display: none !important;
+  }
+}
+
+@media (min-width: 992px) and (max-width: 1199px) {
+  html.nyaa-glass-active #navbar .hidden-md,
+  html.nyaa-glass-active .hidden-md,
+  html.nyaa-glass-active #navbar .visible-xs:not(.visible-md),
+  html.nyaa-glass-active .visible-xs:not(.visible-md),
+  html.nyaa-glass-active #navbar .visible-sm:not(.visible-md),
+  html.nyaa-glass-active .visible-sm:not(.visible-md),
+  html.nyaa-glass-active #navbar .visible-lg:not(.visible-md),
+  html.nyaa-glass-active .visible-lg:not(.visible-md) {
+    display: none !important;
+  }
+}
+
+@media (min-width: 1200px) {
+  html.nyaa-glass-active #navbar .hidden-lg,
+  html.nyaa-glass-active .hidden-lg,
+  html.nyaa-glass-active #navbar .visible-xs:not(.visible-lg),
+  html.nyaa-glass-active .visible-xs:not(.visible-lg),
+  html.nyaa-glass-active #navbar .visible-sm:not(.visible-lg),
+  html.nyaa-glass-active .visible-sm:not(.visible-lg),
+  html.nyaa-glass-active #navbar .visible-md:not(.visible-lg),
+  html.nyaa-glass-active .visible-md:not(.visible-lg) {
+    display: none !important;
+  }
+}
+
+
+/* Prismatic Crystal Top-Edge Specular Highlight on Table Card */
+html.nyaa-glass-active .table-responsive::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 6%;
+  right: 6%;
+  height: 1px;
+  pointer-events: none;
+  z-index: 3;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.55) 28%,
+    rgba(var(--ng-accent-rgb), 0.75) 50%,
+    rgba(255, 255, 255, 0.55) 72%,
+    transparent 100%
+  );
+}
+
+/* Frosted Jewel Micro-Pills for Seeders & Leechers */
+html.nyaa-glass-active .ng-stat-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  padding: 2px 9px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+  transition: transform var(--ng-duration-fast) var(--ng-ease-spring),
+              box-shadow var(--ng-duration-fast) var(--ng-ease),
+              background-color var(--ng-duration-fast) var(--ng-ease),
+              border-color var(--ng-duration-fast) var(--ng-ease);
+}
+
+html.nyaa-glass-active .ng-stat-seed {
+  color: var(--ng-seeders-text) !important;
+  background: linear-gradient(180deg, rgba(52, 211, 153, 0.15) 0%, rgba(52, 211, 153, 0.05) 100%);
+  border: 1px solid rgba(110, 231, 183, 0.28);
+  border-top-color: rgba(167, 243, 208, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+
+html.nyaa-glass-active .ng-stat-leech {
+  color: var(--ng-leechers-text) !important;
+  background: linear-gradient(180deg, rgba(251, 113, 133, 0.15) 0%, rgba(251, 113, 133, 0.05) 100%);
+  border: 1px solid rgba(253, 164, 175, 0.28);
+  border-top-color: rgba(254, 205, 211, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+
+html.nyaa-glass-active table.torrent-list > tbody > tr:hover .ng-stat-pill {
+  transform: translateY(-1px) scale(1.04);
+}
+
+html.nyaa-glass-active table.torrent-list > tbody > tr:hover .ng-stat-seed {
+  border-color: rgba(110, 231, 183, 0.48);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 4px 10px rgba(52, 211, 153, 0.18);
+}
+
+html.nyaa-glass-active table.torrent-list > tbody > tr:hover .ng-stat-leech {
+  border-color: rgba(253, 164, 175, 0.48);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 4px 10px rgba(251, 113, 133, 0.18);
+}
+
+/* Diagonal Optical Sheen Sweep on Buttons & Action Squircles */
+html.nyaa-glass-active .btn::after,
+html.nyaa-glass-active table.torrent-list > tbody > tr > td:nth-last-child(6) > a::after {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -120%;
+  width: 65%;
+  height: 200%;
+  pointer-events: none;
+  transform: rotate(25deg);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.22) 50%,
+    transparent 100%
+  );
+  transition: left 420ms var(--ng-ease-out);
+}
+
+html.nyaa-glass-active table.torrent-list > tbody > tr > td:nth-last-child(6) > a {
+  position: relative;
+  overflow: hidden;
+}
+
+html.nyaa-glass-active .btn:hover::after,
+html.nyaa-glass-active table.torrent-list > tbody > tr > td:nth-last-child(6) > a:hover::after {
+  left: 145%;
+}
+
+/* Row Hover Specular Rim & Title Smooth Nudge */
+html.nyaa-glass-active table.torrent-list > tbody > tr > td[colspan="2"] > a[href^="/view/"]:not(.comments),
+html.nyaa-glass-active table.torrent-list > tbody > tr > td:nth-child(2) > a[href^="/view/"]:not(.comments) {
+  display: inline-block;
+  transition: color var(--ng-duration-fast) var(--ng-ease),
+              transform var(--ng-duration-fast) var(--ng-ease-spring) !important;
+}
+
+html.nyaa-glass-active table.torrent-list > tbody > tr:hover > td[colspan="2"] > a[href^="/view/"]:not(.comments),
+html.nyaa-glass-active table.torrent-list > tbody > tr:hover > td:nth-child(2) > a[href^="/view/"]:not(.comments) {
+  transform: translateX(2.5px);
+}
+
+
+/* ==========================================================================
+   10. ULTRA-EFFECTS ENGINE: Liquid Glass Button Physics, Cursor-Tracking
+       Spotlights, Floating Bokeh Light Stage & Silky Micro-Choreography
+       (100% Preserves True Backdrop-Filter Glassmorphism)
+   ========================================================================== */
+
+/* --- 10.1 Keyframe Animations --- */
+@keyframes ngLiquidRipple {
+  0% {
+    transform: scale(0);
+    opacity: 0.65;
+  }
+  70% {
+    opacity: 0.25;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes ngDownloadBounce {
+  0%, 100% {
+    transform: translateY(0) scale(1.12);
+  }
+  45% {
+    transform: translateY(2.5px) scale(1.16);
+  }
+  75% {
+    transform: translateY(-1px) scale(1.12);
+  }
+}
+
+@keyframes ngMagnetAttract {
+  0%, 100% {
+    transform: rotate(-12deg) scale(1.15);
+  }
+  35% {
+    transform: rotate(10deg) scale(1.20);
+  }
+  70% {
+    transform: rotate(-6deg) scale(1.16);
+  }
+}
+
+@keyframes ngBrandOrbPulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow:
+      0 0 8px rgba(var(--ng-accent-rgb), 0.85),
+      0 0 0 0 rgba(var(--ng-accent-rgb), 0.45);
+  }
+  50% {
+    transform: scale(1.18);
+    box-shadow:
+      0 0 14px rgba(var(--ng-accent-rgb), 1),
+      0 0 0 5px rgba(var(--ng-accent-rgb), 0);
+  }
+}
+
+@keyframes ngActivePageBreath {
+  0%, 100% {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.38),
+      0 4px 14px -2px rgba(var(--ng-accent-rgb), 0.35),
+      0 0 0 1px rgba(var(--ng-accent-rgb), 0.28);
+  }
+  50% {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.52),
+      0 6px 20px -1px rgba(var(--ng-accent-rgb), 0.55),
+      0 0 12px 0 rgba(var(--ng-accent-rgb), 0.32);
+  }
+}
+
+@keyframes ngBokehFloat1 {
+  0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.55; }
+  50% { transform: translate3d(45px, -35px, 0) scale(1.15); opacity: 0.85; }
+  100% { transform: translate3d(-25px, 30px, 0) scale(0.92); opacity: 0.60; }
+}
+
+@keyframes ngBokehFloat2 {
+  0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.50; }
+  50% { transform: translate3d(-50px, 40px, 0) scale(1.18); opacity: 0.80; }
+  100% { transform: translate3d(35px, -25px, 0) scale(0.90); opacity: 0.55; }
+}
+
+@keyframes ngBokehFloat3 {
+  0% { transform: translate3d(0, 0, 0) scale(0.95); opacity: 0.45; }
+  50% { transform: translate3d(35px, 45px, 0) scale(1.12); opacity: 0.78; }
+  100% { transform: translate3d(-40px, -20px, 0) scale(1.02); opacity: 0.50; }
+}
+
+@keyframes ngPrismaticEdgeSweep {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+/* --- 10.2 Enhanced Ambient Bokeh Spheres & Dual-Stage Cursor Trail --- */
+html.nyaa-glass-active .ng-bokeh-layer {
+  position: absolute;
+  inset: -60px 0;
+  pointer-events: none;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+}
+
+html.nyaa-glass-active .ng-bokeh {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  backface-visibility: hidden;
+}
+
+html.nyaa-glass-active .ng-bokeh-1 {
+  width: 220px;
+  height: 220px;
+  top: 14%;
+  left: 18%;
+  background: radial-gradient(circle, rgba(var(--ng-accent-rgb), 0.28) 0%, transparent 70%);
+  animation: ngBokehFloat1 18s ease-in-out infinite alternate;
+}
+
+html.nyaa-glass-active .ng-bokeh-2 {
+  width: 260px;
+  height: 260px;
+  top: 26%;
+  right: 14%;
+  background: radial-gradient(circle, var(--ng-orb-1) 0%, transparent 72%);
+  animation: ngBokehFloat2 22s ease-in-out infinite alternate;
+}
+
+html.nyaa-glass-active .ng-bokeh-3 {
+  width: 190px;
+  height: 190px;
+  top: 58%;
+  left: 12%;
+  background: radial-gradient(circle, var(--ng-orb-2) 0%, transparent 70%);
+  animation: ngBokehFloat3 20s ease-in-out infinite alternate;
+}
+
+html.nyaa-glass-active .ng-bokeh-4 {
+  width: 240px;
+  height: 240px;
+  top: 68%;
+  right: 20%;
+  background: radial-gradient(circle, rgba(var(--ng-accent-rgb), 0.22) 0%, transparent 72%);
+  animation: ngBokehFloat1 25s ease-in-out infinite alternate-reverse;
+}
+
+html.nyaa-glass-active .ng-bokeh-5 {
+  width: 170px;
+  height: 170px;
+  top: 38%;
+  left: 46%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.14) 0%, rgba(var(--ng-accent-rgb), 0.15) 45%, transparent 72%);
+  animation: ngBokehFloat2 19s ease-in-out infinite alternate;
+}
+
+/* Wide Dreamy Trailing Spotlight Behind Glass */
+html.nyaa-glass-active .ng-cursor-trail {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 900px;
+  height: 900px;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform;
+  backface-visibility: hidden;
+  opacity: 0.78;
+  background: radial-gradient(
+    circle,
+    rgba(var(--ng-accent-rgb), 0.14) 0%,
+    rgba(129, 140, 248, 0.07) 38%,
+    transparent 70%
+  );
+  transform: translate3d(calc(50vw - 450px), calc(32vh - 450px), 0);
+}
+
+html.nyaa-glass-active .ng-cursor-spotlight {
+  width: 640px !important;
+  height: 640px !important;
+  opacity: 0.95 !important;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.20) 0%,
+    rgba(var(--ng-accent-rgb), 0.22) 24%,
+    rgba(129, 140, 248, 0.08) 50%,
+    transparent 72%
+  ) !important;
+}
+
+/* --- 10.3 Liquid Glass Click Ripple Wave --- */
+html.nyaa-glass-active .ng-click-ripple {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.45) 0%,
+    rgba(var(--ng-accent-rgb), 0.28) 48%,
+    rgba(255, 255, 255, 0.12) 68%,
+    transparent 76%
+  );
+  transform: scale(0);
+  animation: ngLiquidRipple 620ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* --- 10.4 Navbar Brand & Navigation Pills Ultra-Smooth Choreography --- */
+html.nyaa-glass-active nav.navbar .navbar-brand {
+  background:
+    radial-gradient(90px circle at var(--ng-btn-x, 50%) var(--ng-btn-y, 50%), rgba(255, 255, 255, 0.28), transparent 75%),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.19) 0%, rgba(255, 255, 255, 0.05) 100%) !important;
+  transition:
+    transform 260ms var(--ng-ease-spring),
+    background-color 220ms var(--ng-ease),
+    box-shadow 260ms var(--ng-ease),
+    border-color 220ms var(--ng-ease),
+    text-shadow 220ms var(--ng-ease) !important;
+}
+
+html.nyaa-glass-active nav.navbar .navbar-brand::before {
+  animation: ngBrandOrbPulse 3.2s ease-in-out infinite;
+}
+
+html.nyaa-glass-active nav.navbar .navbar-brand::after {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -130%;
+  width: 60%;
+  height: 200%;
+  pointer-events: none;
+  transform: rotate(25deg);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.32) 50%,
+    transparent 100%
+  );
+  transition: left 480ms var(--ng-ease-smooth);
+}
+
+html.nyaa-glass-active nav.navbar .navbar-brand:hover::after {
+  left: 150%;
+}
+
+html.nyaa-glass-active nav.navbar .navbar-brand:hover,
+html.nyaa-glass-active nav.navbar .navbar-brand:focus {
+  transform: translate3d(var(--ng-mag-x, 0px), calc(var(--ng-mag-y, 0px) - 2px), 0) scale(1.035) !important;
+  border-color: rgba(var(--ng-accent-rgb), 0.50) !important;
+  border-top-color: rgba(255, 255, 255, 0.62) !important;
+  text-shadow: 0 0 12px rgba(var(--ng-accent-rgb), 0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.48),
+    0 10px 24px -4px rgba(0, 0, 0, 0.48),
+    0 0 18px -3px rgba(var(--ng-accent-rgb), 0.38) !important;
+}
+
+html.nyaa-glass-active nav.navbar .navbar-brand:active {
+  transform: scale(0.95) !important;
+  transition-duration: 80ms !important;
+}
+
+/* Navbar Links: Cursor Spotlight, Magnetic Lift & Bottom Crystal Indicator Bar */
+html.nyaa-glass-active #navbar .navbar-nav > li > a,
+html.nyaa-glass-active .navbar-nav > li > a {
+  overflow: hidden;
+  transition:
+    color 200ms var(--ng-ease),
+    background 220ms var(--ng-ease),
+    border-color 220ms var(--ng-ease),
+    box-shadow 240ms var(--ng-ease),
+    transform 240ms var(--ng-ease-spring),
+    text-shadow 200ms var(--ng-ease) !important;
+}
+
+/* Glowing Bottom Crystal Filament on Navbar Items */
+html.nyaa-glass-active #navbar .navbar-nav > li > a::before,
+html.nyaa-glass-active .navbar-nav > li > a::before {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 18%;
+  right: 18%;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--ng-accent), #ffffff, var(--ng-accent), transparent);
+  box-shadow: 0 0 8px rgba(var(--ng-accent-rgb), 0.85);
+  transform: scaleX(0);
+  transform-origin: center;
+  opacity: 0;
+  transition: transform 280ms var(--ng-ease-spring), opacity 220ms var(--ng-ease);
+  pointer-events: none;
+}
+
+html.nyaa-glass-active #navbar .navbar-nav > li > a:hover,
+html.nyaa-glass-active #navbar .navbar-nav > li > a:focus,
+html.nyaa-glass-active .navbar-nav > li > a:hover,
+html.nyaa-glass-active .navbar-nav > li > a:focus {
+  background:
+    radial-gradient(80px circle at var(--ng-btn-x, 50%) var(--ng-btn-y, 50%), rgba(var(--ng-accent-rgb), 0.25), transparent 80%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.06) 100%) !important;
+  border-color: rgba(var(--ng-accent-rgb), 0.35) !important;
+  border-top-color: rgba(255, 255, 255, 0.45) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 6px 16px -3px rgba(0, 0, 0, 0.38),
+    0 0 14px -4px rgba(var(--ng-accent-rgb), 0.32) !important;
+  transform: translate3d(var(--ng-mag-x, 0px), calc(var(--ng-mag-y, 0px) - 1.5px), 0) scale(1.03) !important;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.28);
+}
+
+html.nyaa-glass-active #navbar .navbar-nav > li > a:hover::before,
+html.nyaa-glass-active #navbar .navbar-nav > li.active > a::before,
+html.nyaa-glass-active #navbar .navbar-nav > li.open > a::before,
+html.nyaa-glass-active .navbar-nav > li > a:hover::before,
+html.nyaa-glass-active .navbar-nav > li.active > a::before,
+html.nyaa-glass-active .navbar-nav > li.open > a::before {
+  transform: scaleX(1);
+  opacity: 1;
+}
+
+html.nyaa-glass-active #navbar .navbar-nav > li > a:active,
+html.nyaa-glass-active .navbar-nav > li > a:active {
+  transform: scale(0.95) !important;
+  transition-duration: 80ms !important;
+}
+
+/* --- 10.5 Search Capsule, Filter Pills & Search Submit Button Effects --- */
+html.nyaa-glass-active #navbar .navbar-form .input-group.search-container:hover,
+html.nyaa-glass-active .navbar-form .input-group.search-container:hover {
+  border-color: rgba(255, 255, 255, 0.24) !important;
+  border-top-color: rgba(255, 255, 255, 0.38) !important;
+  box-shadow:
+    inset 0 1px 3px rgba(0, 0, 0, 0.28),
+    0 4px 16px -4px rgba(var(--ng-accent-rgb), 0.16),
+    0 1px 0 rgba(255, 255, 255, 0.12) !important;
+}
+
+/* Filter Dropdown Buttons inside Search Bar */
+html.nyaa-glass-active #navbar .search-container .bootstrap-select > .dropdown-toggle:hover,
+html.nyaa-glass-active #navbar .search-container .btn:not([type="submit"]):hover,
+html.nyaa-glass-active #navbar .search-container button:not([type="submit"]):hover {
+  background:
+    radial-gradient(75px circle at var(--ng-btn-x, 50%) var(--ng-btn-y, 50%), rgba(var(--ng-accent-rgb), 0.24), transparent 80%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.08) 100%) !important;
+  border-color: rgba(var(--ng-accent-rgb), 0.42) !important;
+  border-top-color: rgba(255, 255, 255, 0.48) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    0 4px 12px -2px rgba(0, 0, 0, 0.32),
+    0 0 12px -3px rgba(var(--ng-accent-rgb), 0.28) !important;
+}
+
+/* Search Submit Jewel Button */
+html.nyaa-glass-active #navbar .navbar-form .input-group.search-container .search-btn > .btn,
+html.nyaa-glass-active #navbar .navbar-form .input-group.search-container button[type="submit"],
+html.nyaa-glass-active .navbar-form .input-group.search-container .search-btn > .btn,
+html.nyaa-glass-active .navbar-form .input-group.search-container button[type="submit"] {
+  position: relative !important;
+  overflow: hidden !important;
+  transition:
+    background 220ms var(--ng-ease),
+    border-color 220ms var(--ng-ease),
+    box-shadow 240ms var(--ng-ease),
+    transform 240ms var(--ng-ease-spring) !important;
+}
+
+html.nyaa-glass-active #navbar .navbar-form .input-group.search-container .search-btn > .btn .ng-search-svg,
+html.nyaa-glass-active #navbar .navbar-form .input-group.search-container button[type="submit"] .ng-search-svg {
+  transition: transform 260ms var(--ng-ease-spring), filter 220ms var(--ng-ease) !important;
+}
+
+html.nyaa-glass-active #navbar .navbar-form .input-group.search-container .search-btn > .btn:hover,
+html.nyaa-glass-active #navbar .navbar-form .input-group.search-container button[type="submit"]:hover {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.34) 0%, rgba(var(--ng-accent-rgb), 0.38) 100%) !important;
+  border-color: rgba(var(--ng-accent-rgb), 0.68) !important;
+  border-top-color: rgba(255, 255, 255, 0.70) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 6px 18px -2px rgba(var(--ng-accent-rgb), 0.48),
+    0 0 14px rgba(var(--ng-accent-rgb), 0.32) !important;
+  transform: scale(1.08) !important;
+}
+
+html.nyaa-glass-active #navbar .navbar-form .input-group.search-container .search-btn > .btn:hover .ng-search-svg,
+html.nyaa-glass-active #navbar .navbar-form .input-group.search-container button[type="submit"]:hover .ng-search-svg {
+  transform: rotate(-10deg) scale(1.16) !important;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.65));
+}
+
+html.nyaa-glass-active #navbar .navbar-form .input-group.search-container .search-btn > .btn:active,
+html.nyaa-glass-active #navbar .navbar-form .input-group.search-container button[type="submit"]:active {
+  transform: scale(0.92) !important;
+  transition-duration: 75ms !important;
+}
+
+/* --- 10.6 Universal .btn Interactive Spotlight, Magnetic Pull & Dual Shimmer --- */
+html.nyaa-glass-active .btn {
+  background:
+    radial-gradient(110px circle at var(--ng-btn-x, 50%) var(--ng-btn-y, 50%), rgba(255, 255, 255, 0.22), transparent 78%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.04) 100%) !important;
+  transition:
+    transform 240ms var(--ng-ease-spring),
+    background 220ms var(--ng-ease),
+    border-color 220ms var(--ng-ease),
+    box-shadow 240ms var(--ng-ease),
+    color 200ms var(--ng-ease),
+    text-shadow 200ms var(--ng-ease) !important;
+}
+
+html.nyaa-glass-active .btn:hover,
+html.nyaa-glass-active .btn:focus {
+  transform: translate3d(var(--ng-mag-x, 0px), calc(var(--ng-mag-y, 0px) - 2.5px), 0) scale(1.035) !important;
+  background:
+    radial-gradient(130px circle at var(--ng-btn-x, 50%) var(--ng-btn-y, 50%), rgba(255, 255, 255, 0.30), rgba(var(--ng-accent-rgb), 0.18) 45%, transparent 80%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.08) 100%) !important;
+  border-color: rgba(var(--ng-accent-rgb), 0.52) !important;
+  border-top-color: rgba(255, 255, 255, 0.62) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 10px 24px -4px rgba(0, 0, 0, 0.50),
+    0 0 18px -3px rgba(var(--ng-accent-rgb), 0.35) !important;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.30);
+}
+
+html.nyaa-glass-active .btn.btn-primary:hover,
+html.nyaa-glass-active .btn.btn-primary:focus {
+  background:
+    radial-gradient(130px circle at var(--ng-btn-x, 50%) var(--ng-btn-y, 50%), rgba(255, 255, 255, 0.35), transparent 78%),
+    linear-gradient(135deg, rgba(var(--ng-accent-rgb), 0.50) 0%, rgba(var(--ng-accent-rgb), 0.26) 100%) !important;
+  border-color: rgba(var(--ng-accent-rgb), 0.78) !important;
+  border-top-color: rgba(255, 255, 255, 0.72) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 12px 28px -3px rgba(var(--ng-accent-rgb), 0.52),
+    0 0 22px -2px rgba(var(--ng-accent-rgb), 0.40) !important;
+}
+
+html.nyaa-glass-active .btn.btn-success:hover,
+html.nyaa-glass-active .btn.btn-success:focus {
+  background:
+    radial-gradient(130px circle at var(--ng-btn-x, 50%) var(--ng-btn-y, 50%), rgba(167, 243, 208, 0.32), transparent 78%),
+    linear-gradient(135deg, rgba(16, 185, 129, 0.44) 0%, rgba(16, 185, 129, 0.22) 100%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.52),
+    0 12px 28px -3px rgba(16, 185, 129, 0.50),
+    0 0 20px -2px rgba(16, 185, 129, 0.38) !important;
+}
+
+html.nyaa-glass-active .btn.btn-danger:hover,
+html.nyaa-glass-active .btn.btn-danger:focus {
+  background:
+    radial-gradient(130px circle at var(--ng-btn-x, 50%) var(--ng-btn-y, 50%), rgba(254, 205, 211, 0.32), transparent 78%),
+    linear-gradient(135deg, rgba(244, 63, 94, 0.44) 0%, rgba(244, 63, 94, 0.22) 100%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.52),
+    0 12px 28px -3px rgba(244, 63, 94, 0.50),
+    0 0 20px -2px rgba(244, 63, 94, 0.38) !important;
+}
+
+html.nyaa-glass-active .btn:active {
+  transform: scale(0.94) translateY(0.5px) !important;
+  transition-duration: 75ms !important;
+}
+
+/* --- 10.7 Table Action Squircles (Download .torrent & Magnet) Ultra Choreography --- */
+html.nyaa-glass-active table.torrent-list > tbody > tr > td:nth-last-child(6) > a,
+html.nyaa-glass-active table.torrent-list > tbody > tr > td:nth-last-child(6) > button {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 240ms var(--ng-ease-spring),
+    background 200ms var(--ng-ease),
+    border-color 200ms var(--ng-ease),
+    color 200ms var(--ng-ease),
+    box-shadow 240ms var(--ng-ease) !important;
+}
+
+html.nyaa-glass-active table.torrent-list > tbody > tr > td:nth-last-child(6) > a svg,
+html.nyaa-glass-active table.torrent-list > tbody > tr > td:nth-last-child(6) > a i {
+  transition: transform 240ms var(--ng-ease-spring), filter 200ms var(--ng-ease) !important;
+}
+
+/* Download .torrent Squircle Hover: Spring Pop + Emerald Halo + Bouncing Arrow */
+html.nyaa-glass-active table.torrent-list > tbody > tr > td:nth-last-child(6) > a[href*="/download/"]:hover,
+html.nyaa-glass-active table.torrent-list > tbody > tr > td:nth-last-child(6) > a[href$=".torrent"]:hover {
+  transform: translate3d(var(--ng-mag-x, 0px), calc(var(--ng-mag-y, 0px) - 3px), 0) scale(1.15) !important;
+  background:
+    radial-gradient(36px circle at var(--ng-btn-x, 50%) var(--ng-btn-y, 50%), rgba(167, 243, 208, 0.42), transparent 80%),
+    linear-gradient(135deg, rgba(16, 185, 129, 0.42) 0%, rgba(16, 185, 129, 0.20) 100%) !important;
+  border-color: rgba(52, 211, 153, 0.78) !important;
+  border-top-color: rgba(255, 255, 255, 0.75) !important;
+  color: #ecfdf5 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 8px 22px -2px rgba(16, 185, 129, 0.62),
+    0 0 14px rgba(52, 211, 153, 0.45) !important;
+}
+
+html.nyaa-glass-active table.torrent-list > tbody > tr > td:nth-last-child(6) > a[href*="/download/"]:hover svg,
+html.nyaa-glass-active table.torrent-list > tbody > tr > td:nth-last-child(6) > a[href$=".torrent"]:hover svg {
+  animation: ngDownloadBounce 680ms var(--ng-ease-spring) infinite;
+  filter: drop-shadow(0 0 6px rgba(167, 243, 208, 0.85));
+}
+
+/* Magnet Squircle Hover: Spring Pop + Amethyst Halo + Magnetic Pulse */
+html.nyaa-glass-active table.torrent-list > tbody > tr > td:nth-last-child(6) > a[href^="magnet:"]:hover {
+  transform: translate3d(var(--ng-mag-x, 0px), calc(var(--ng-mag-y, 0px) - 3px), 0) scale(1.15) !important;
+  background:
+    radial-gradient(36px circle at var(--ng-btn-x, 50%) var(--ng-btn-y, 50%), rgba(233, 213, 255, 0.42), transparent 80%),
+    linear-gradient(135deg, rgba(192, 132, 252, 0.42) 0%, rgba(139, 92, 246, 0.22) 100%) !important;
+  border-color: rgba(192, 132, 252, 0.78) !important;
+  border-top-color: rgba(255, 255, 255, 0.75) !important;
+  color: #faf5ff !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 8px 22px -2px rgba(168, 85, 247, 0.62),
+    0 0 14px rgba(192, 132, 252, 0.45) !important;
+}
+
+html.nyaa-glass-active table.torrent-list > tbody > tr > td:nth-last-child(6) > a[href^="magnet:"]:hover svg {
+  animation: ngMagnetAttract 720ms var(--ng-ease-spring) infinite;
+  filter: drop-shadow(0 0 6px rgba(233, 213, 255, 0.85));
+}
+
+html.nyaa-glass-active table.torrent-list > tbody > tr > td:nth-last-child(6) > a:active,
+html.nyaa-glass-active table.torrent-list > tbody > tr > td:nth-last-child(6) > button:active {
+  transform: scale(0.88) !important;
+  transition-duration: 70ms !important;
+}
+
+/* --- 10.8 View Page Footer Action Pills (.panel-footer) Ultra Choreography --- */
+html.nyaa-glass-active .panel-footer > a,
+html.nyaa-glass-active .panel-footer a.card-footer-item,
+html.nyaa-glass-active .panel-footer > button:not(.btn) {
+  transition:
+    transform 260ms var(--ng-ease-spring),
+    background 220ms var(--ng-ease),
+    border-color 220ms var(--ng-ease),
+    box-shadow 260ms var(--ng-ease),
+    color 200ms var(--ng-ease) !important;
+}
+
+html.nyaa-glass-active .panel-footer > a:hover,
+html.nyaa-glass-active .panel-footer a.card-footer-item:hover {
+  transform: translate3d(var(--ng-mag-x, 0px), calc(var(--ng-mag-y, 0px) - 3px), 0) scale(1.045) !important;
+}
+
+html.nyaa-glass-active .panel-footer > a[href*="/download/"]:hover,
+html.nyaa-glass-active .panel-footer > a[href$=".torrent"]:hover,
+html.nyaa-glass-active .panel-footer a.card-footer-item[href*="/download/"]:hover {
+  background:
+    radial-gradient(130px circle at var(--ng-btn-x, 50%) var(--ng-btn-y, 50%), rgba(167, 243, 208, 0.35), transparent 78%),
+    linear-gradient(135deg, rgba(16, 185, 129, 0.44) 0%, rgba(16, 185, 129, 0.22) 100%) !important;
+}
+
+html.nyaa-glass-active .panel-footer > a[href^="magnet:"]:hover,
+html.nyaa-glass-active .panel-footer a.card-footer-item[href^="magnet:"]:hover {
+  background:
+    radial-gradient(130px circle at var(--ng-btn-x, 50%) var(--ng-btn-y, 50%), rgba(233, 213, 255, 0.35), transparent 78%),
+    linear-gradient(135deg, rgba(192, 132, 252, 0.44) 0%, rgba(139, 92, 246, 0.24) 100%) !important;
+}
+
+/* --- 10.9 Cursor-Tracking Volumetric Row Light Beam & Interactive Title Filament --- */
+html.nyaa-glass-active table.torrent-list > tbody > tr {
+  transition:
+    background 220ms var(--ng-ease),
+    box-shadow 220ms var(--ng-ease) !important;
+}
+
+html.nyaa-glass-active table.torrent-list > tbody > tr:hover,
+html.nyaa-glass-active body.dark table.torrent-list > tbody > tr:hover {
+  background:
+    radial-gradient(380px circle at var(--ng-row-x, 35%) 50%, rgba(var(--ng-accent-rgb), 0.15) 0%, rgba(255, 255, 255, 0.06) 45%, transparent 78%),
+    linear-gradient(90deg, rgba(var(--ng-accent-rgb), 0.14) 0%, rgba(255, 255, 255, 0.065) 35%, rgba(255, 255, 255, 0.025) 100%) !important;
+}
+
+html.nyaa-glass-active table.torrent-list > tbody > tr.success:hover,
+html.nyaa-glass-active body.dark table.torrent-list > tbody > tr.success:hover {
+  background:
+    radial-gradient(380px circle at var(--ng-row-x, 35%) 50%, rgba(110, 231, 183, 0.15) 0%, transparent 75%),
+    var(--ng-trusted-hover) !important;
+}
+
+html.nyaa-glass-active table.torrent-list > tbody > tr.danger:hover,
+html.nyaa-glass-active body.dark table.torrent-list > tbody > tr.danger:hover {
+  background:
+    radial-gradient(380px circle at var(--ng-row-x, 35%) 50%, rgba(253, 164, 175, 0.15) 0%, transparent 75%),
+    var(--ng-remake-hover) !important;
+}
+
+html.nyaa-glass-active table.torrent-list > tbody > tr.warning:hover,
+html.nyaa-glass-active body.dark table.torrent-list > tbody > tr.warning:hover {
+  background:
+    radial-gradient(380px circle at var(--ng-row-x, 35%) 50%, rgba(253, 224, 71, 0.14) 0%, transparent 75%),
+    var(--ng-batch-hover) !important;
+}
+
+html.nyaa-glass-active table.torrent-list > tbody > tr:hover > td:first-child {
+  box-shadow:
+    inset 3.5px 0 0 0 var(--ng-accent),
+    inset 12px 0 18px -10px rgba(var(--ng-accent-rgb), 0.45) !important;
+}
+
+/* Category Badge Cut-Glass Shimmer & 3D Lift */
+html.nyaa-glass-active table.torrent-list > tbody > tr > td:first-child > a {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 260ms var(--ng-ease-spring),
+    box-shadow 240ms var(--ng-ease),
+    border-color 220ms var(--ng-ease) !important;
+}
+
+html.nyaa-glass-active table.torrent-list > tbody > tr > td:first-child > a::after {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -130%;
+  width: 65%;
+  height: 200%;
+  pointer-events: none;
+  transform: rotate(25deg);
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.35) 50%, transparent 100%);
+  transition: left 440ms var(--ng-ease-smooth);
+}
+
+html.nyaa-glass-active table.torrent-list > tbody > tr:hover > td:first-child > a {
+  transform: translateY(-2px) scale(1.06) !important;
+  border-color: rgba(var(--ng-accent-rgb), 0.48) !important;
+  border-top-color: rgba(255, 255, 255, 0.55) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    0 8px 18px -3px rgba(0, 0, 0, 0.48),
+    0 0 12px -2px rgba(var(--ng-accent-rgb), 0.32) !important;
+}
+
+html.nyaa-glass-active table.torrent-list > tbody > tr:hover > td:first-child > a::after {
+  left: 150%;
+}
+
+/* Torrent Title Smooth Glide & Luminescence */
+html.nyaa-glass-active table.torrent-list > tbody > tr > td[colspan="2"] > a[href^="/view/"]:not(.comments),
+html.nyaa-glass-active table.torrent-list > tbody > tr > td:nth-child(2) > a[href^="/view/"]:not(.comments) {
+  transition:
+    color 200ms var(--ng-ease),
+    transform 240ms var(--ng-ease-spring),
+    text-shadow 200ms var(--ng-ease) !important;
+}
+
+html.nyaa-glass-active table.torrent-list > tbody > tr:hover > td[colspan="2"] > a[href^="/view/"]:not(.comments),
+html.nyaa-glass-active table.torrent-list > tbody > tr:hover > td:nth-child(2) > a[href^="/view/"]:not(.comments) {
+  transform: translateX(4px) !important;
+  text-shadow: 0 0 14px rgba(var(--ng-accent-rgb), 0.32);
+}
+
+/* Comment Count & Auxiliary Badges Spring Pop */
+html.nyaa-glass-active table.torrent-list a.comments {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 240ms var(--ng-ease-spring),
+    background-color 200ms var(--ng-ease),
+    border-color 200ms var(--ng-ease),
+    box-shadow 220ms var(--ng-ease),
+    color 200ms var(--ng-ease) !important;
+}
+
+html.nyaa-glass-active table.torrent-list a.comments:hover {
+  transform: translateY(-2px) scale(1.08) !important;
+  border-color: rgba(var(--ng-accent-rgb), 0.50) !important;
+  border-top-color: rgba(255, 255, 255, 0.55) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    0 6px 14px -2px rgba(0, 0, 0, 0.38),
+    0 0 10px -2px rgba(var(--ng-accent-rgb), 0.30) !important;
+}
+
+/* --- 10.10 Cut-Glass Pagination Pills Ultra Choreography --- */
+html.nyaa-glass-active ul.pagination > li > a,
+html.nyaa-glass-active ul.pagination > li > span {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 240ms var(--ng-ease-spring),
+    background 200ms var(--ng-ease),
+    border-color 200ms var(--ng-ease),
+    color 200ms var(--ng-ease),
+    box-shadow 240ms var(--ng-ease) !important;
+}
+
+html.nyaa-glass-active ul.pagination > li > a::after {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -130%;
+  width: 65%;
+  height: 200%;
+  pointer-events: none;
+  transform: rotate(25deg);
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.28) 50%, transparent 100%);
+  transition: left 420ms var(--ng-ease-smooth);
+}
+
+html.nyaa-glass-active ul.pagination > li > a:hover::after {
+  left: 150%;
+}
+
+html.nyaa-glass-active ul.pagination > li > a:hover,
+html.nyaa-glass-active ul.pagination > li > a:focus {
+  transform: translate3d(var(--ng-mag-x, 0px), calc(var(--ng-mag-y, 0px) - 2.5px), 0) scale(1.08) !important;
+  background:
+    radial-gradient(65px circle at var(--ng-btn-x, 50%) var(--ng-btn-y, 50%), rgba(var(--ng-accent-rgb), 0.28), transparent 80%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.05) 100%) !important;
+  border-color: rgba(var(--ng-accent-rgb), 0.45) !important;
+  border-top-color: rgba(255, 255, 255, 0.52) !important;
+  color: #ffffff !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    0 8px 18px -3px rgba(0, 0, 0, 0.42),
+    0 0 14px -3px rgba(var(--ng-accent-rgb), 0.35) !important;
+}
+
+html.nyaa-glass-active ul.pagination > li > a:active {
+  transform: scale(0.92) !important;
+  transition-duration: 75ms !important;
+}
+
+html.nyaa-glass-active ul.pagination > li.active > a,
+html.nyaa-glass-active ul.pagination > li.active > span {
+  animation: ngActivePageBreath 3.6s ease-in-out infinite;
+}
+
+/* --- 10.11 Prismatic Specular Rim Flow on Glass Containers --- */
+html.nyaa-glass-active .table-responsive::before,
+html.nyaa-glass-active .panel::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 4%;
+  right: 4%;
+  height: 1px;
+  pointer-events: none;
+  z-index: 3;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.45) 22%,
+    rgba(var(--ng-accent-rgb), 0.85) 50%,
+    rgba(255, 255, 255, 0.45) 78%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: ngPrismaticEdgeSweep 9s linear infinite;
+}
+
+html.nyaa-glass-active .panel,
+html.nyaa-glass-active .comment-panel,
+html.nyaa-glass-active footer {
+  transition:
+    border-color 280ms var(--ng-ease),
+    box-shadow 280ms var(--ng-ease) !important;
+}
+
+html.nyaa-glass-active .panel:hover,
+html.nyaa-glass-active .comment-panel:hover {
+  border-color: rgba(255, 255, 255, 0.20) !important;
+  border-top-color: rgba(255, 255, 255, 0.42) !important;
+}
+
+/* Performance containment for torrent rows */
+html.nyaa-glass-active table.torrent-list > tbody > tr {
+  contain: layout style;
+}

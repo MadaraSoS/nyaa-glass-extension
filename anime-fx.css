@@ -1,0 +1,257 @@
+/* =========================================================
+   NYAA ANIME FX & REAL GIF LOADER PACK
+   Safe Mode: Preserves 100% of original glassmorphism UI
+   ========================================================= */
+
+:root {
+  --fx-pink: #ff6b9e;
+  --fx-cyan: #00f0ff;
+  --fx-purple: #a855f7;
+  --fx-crimson: #ff2a55;
+  --fx-gold: #ffd166;
+}
+
+/* 1. GPU-Composited Neon Scroll Progress Bar */
+#nyaa-scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
+  will-change: transform;
+  background: linear-gradient(90deg, var(--fx-cyan), var(--fx-purple), var(--fx-pink), var(--fx-gold));
+  box-shadow: 0 0 10px var(--fx-pink), 0 0 16px var(--fx-cyan);
+  z-index: 999998;
+  pointer-events: none;
+}
+
+/* 2. Floating Sakura & Ambient Particles Canvas */
+#nyaa-sakura-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.72;
+}
+
+/* 3. Snappy Staggered Row Entrance & Anime Hover Aura */
+@keyframes nyaaRowSlideIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+html.nyaa-glass-active table.torrent-list tbody tr.fx-row-animate {
+  animation: nyaaRowSlideIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.nyaa-glass-active table.torrent-list tbody tr.fx-row-animate:hover {
+  transform: translate3d(4px, 0, 0);
+}
+
+/* 4. Spring Bounce & Glow on Magnet/Download Icons */
+html.nyaa-glass-active table.torrent-list td a svg,
+html.nyaa-glass-active table.torrent-list td a i.fa {
+  display: inline-block;
+  transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease;
+}
+
+html.nyaa-glass-active table.torrent-list td a[href^="magnet:"]:hover svg,
+html.nyaa-glass-active table.torrent-list td a[href^="magnet:"]:hover i {
+  transform: scale(1.32) rotate(-12deg);
+  filter: drop-shadow(0 0 8px var(--fx-pink));
+}
+
+html.nyaa-glass-active table.torrent-list td a[href$=".torrent"]:hover svg,
+html.nyaa-glass-active table.torrent-list td a[href$=".torrent"]:hover i {
+  transform: scale(1.32) translateY(2px);
+  filter: drop-shadow(0 0 8px var(--fx-cyan));
+}
+
+/* 5. Click Sparkle & Slash Effect */
+.fx-click-spark {
+  position: fixed;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 999999;
+  animation: fxSparkBurst 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes fxSparkBurst {
+  0% {
+    transform: translate(-50%, -50%) scale(1.1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(0);
+    opacity: 0;
+  }
+}
+
+.fx-click-ring {
+  position: fixed;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid var(--fx-cyan);
+  pointer-events: none;
+  z-index: 999998;
+  transform: translate(-50%, -50%) scale(0.4);
+  animation: fxRingExpand 0.46s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes fxRingExpand {
+  0% {
+    transform: translate(-50%, -50%) scale(0.3);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(3.2);
+    opacity: 0;
+  }
+}
+
+/* 6. Anime Toast Notification */
+#nyaa-fx-toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  padding: 12px 20px;
+  border-radius: 14px;
+  background: rgba(14, 17, 28, 0.86);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 107, 158, 0.5);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 16px rgba(255, 107, 158, 0.25);
+  z-index: 999999;
+  opacity: 0;
+  transform: translate3d(0, 18px, 0) scale(0.95);
+  pointer-events: none;
+  transition: opacity 0.26s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#nyaa-fx-toast.show {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* =========================================================
+   REAL ANIME GIF LOADING OVERLAY
+   ========================================================= */
+#nyaa-anime-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at center, rgba(14, 17, 30, 0.88) 0%, rgba(7, 9, 16, 0.96) 100%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  opacity: 1;
+  transition: opacity 0.28s ease, visibility 0.28s ease;
+}
+
+#nyaa-anime-loader.fx-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.fx-loader-gif-frame {
+  position: relative;
+  width: 176px;
+  height: 176px;
+  border-radius: 22px;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(0, 240, 255, 0.35), rgba(168, 85, 247, 0.35), rgba(255, 107, 158, 0.35));
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.55),
+    0 0 28px rgba(0, 240, 255, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  overflow: hidden;
+  animation: fxFrameFloat 2.2s ease-in-out infinite alternate;
+}
+
+.fx-loader-gif {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 18px;
+  display: block;
+  background: rgba(12, 15, 26, 0.85);
+}
+
+.fx-loader-fallback {
+  display: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.14);
+  border-top-color: var(--fx-cyan);
+  border-right-color: var(--fx-pink);
+  animation: fxSpinCW 0.85s linear infinite;
+}
+
+@keyframes fxFrameFloat {
+  0% { transform: translate3d(0, 0, 0) scale(0.99); }
+  100% { transform: translate3d(0, -5px, 0) scale(1.015); }
+}
+
+@keyframes fxSpinCW {
+  to { transform: rotate(360deg); }
+}
+
+.fx-loader-text {
+  margin-top: 20px;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 2.5px;
+  color: #f8fafc;
+  text-shadow: 0 0 14px var(--fx-cyan), 0 0 26px rgba(168, 85, 247, 0.55);
+  animation: fxTextPulse 1.3s ease-in-out infinite;
+}
+
+.fx-loader-sub {
+  margin-top: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.72);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+@keyframes fxTextPulse {
+  0%, 100% { opacity: 0.72; }
+  50% { opacity: 1; }
+}
+
+/* Respect Reduced Motion */
+html.nyaa-reduced-motion #nyaa-anime-loader,
+html.nyaa-reduced-motion .fx-loader-gif-frame,
+html.nyaa-reduced-motion .fx-row-animate,
+html.nyaa-reduced-motion #nyaa-sakura-canvas {
+  animation: none !important;
+  transition: none !important;
+}

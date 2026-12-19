@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en" data-ng-theme="midnight">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nyaa Glass UI Settings</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="popup-shell">
+    <!-- Top Header & Master Toggle -->
+    <header class="glass-header">
+      <div class="brand-group">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" stroke-width="1.75" fill="rgba(255,255,255,0.08)"/>
+            <path d="M8 16.5V7.5L16 16.5V7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Nyaa Glass</h1>
+          <p class="brand-subtitle" id="statusBadge">Active on nyaa.si</p>
+        </div>
+      </div>
+
+      <label class="switch" title="Enable or disable Nyaa Glass redesign">
+        <input type="checkbox" id="enabledToggle" checked aria-label="Enable Nyaa Glass UI Redesign" />
+        <span class="switch-slider"></span>
+      </label>
+    </header>
+
+    <main class="settings-body" id="settingsContainer">
+      <!-- Section 1: Theme Presets -->
+      <section class="glass-card" aria-labelledby="themeHeading">
+        <div class="section-header">
+          <h2 id="themeHeading" class="section-title">Theme Preset</h2>
+          <span class="section-badge" id="activeThemeLabel">Midnight Glass</span>
+        </div>
+
+        <div class="theme-grid" role="radiogroup" aria-label="Theme Selection">
+          <button type="button" class="theme-option active" data-theme="midnight" role="radio" aria-checked="true">
+            <span class="theme-swatch swatch-midnight" aria-hidden="true"></span>
+            <span class="theme-meta">
+              <span class="theme-name">Midnight Glass</span>
+              <span class="theme-desc">Smoked Obsidian</span>
+            </span>
+          </button>
+
+          <button type="button" class="theme-option" data-theme="aurora" role="radio" aria-checked="false">
+            <span class="theme-swatch swatch-aurora" aria-hidden="true"></span>
+            <span class="theme-meta">
+              <span class="theme-name">Aurora Glass</span>
+              <span class="theme-desc">Cosmic Violet</span>
+            </span>
+          </button>
+
+          <button type="button" class="theme-option" data-theme="emerald" role="radio" aria-checked="false">
+            <span class="theme-swatch swatch-emerald" aria-hidden="true"></span>
+            <span class="theme-meta">
+              <span class="theme-name">Emerald Glass</span>
+              <span class="theme-desc">Jade &amp; Mint</span>
+            </span>
+          </button>
+
+          <button type="button" class="theme-option" data-theme="ocean" role="radio" aria-checked="false">
+            <span class="theme-swatch swatch-ocean" aria-hidden="true"></span>
+            <span class="theme-meta">
+              <span class="theme-name">Deep Ocean</span>
+              <span class="theme-desc">Sapphire &amp; Cyan</span>
+            </span>
+          </button>
+
+          <button type="button" class="theme-option" data-theme="rose" role="radio" aria-checked="false">
+            <span class="theme-swatch swatch-rose" aria-hidden="true"></span>
+            <span class="theme-meta">
+              <span class="theme-name">Rosé Quartz</span>
+              <span class="theme-desc">Velvet Rose</span>
+            </span>
+          </button>
+
+          <button type="button" class="theme-option" data-theme="frosted" role="radio" aria-checked="false">
+            <span class="theme-swatch swatch-frosted" aria-hidden="true"></span>
+            <span class="theme-meta">
+              <span class="theme-name">Frosted Light</span>
+              <span class="theme-desc">Daylight Quartz</span>
+            </span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Section 2: Accent Color -->
+      <section class="glass-card" aria-labelledby="accentHeading">
+        <div class="section-header">
+          <h2 id="accentHeading" class="section-title">Accent Color</h2>
+          <span class="section-value" id="accentHexLabel">#7DD3FC</span>
+        </div>
+
+        <div class="accent-row">
+          <div class="swatch-list" role="group" aria-label="Preset Accent Colors">
+            <button type="button" class="accent-dot active" data-accent="#7dd3fc" title="Ice Sky (#7dd3fc)" aria-label="Ice Sky" style="--dot-color: #7dd3fc;"></button>
+            <button type="button" class="accent-dot" data-accent="#94a3b8" title="Silver Quartz (#94a3b8)" aria-label="Silver Quartz" style="--dot-color: #94a3b8;"></button>
+            <button type="button" class="accent-dot" data-accent="#c084fc" title="Soft Lavender (#c084fc)" aria-label="Soft Lavender" style="--dot-color: #c084fc;"></button>
+            <button type="button" class="accent-dot" data-accent="#38bdf8" title="Electric Cyan (#38bdf8)" aria-label="Electric Cyan" style="--dot-color: #38bdf8;"></button>
+            <button type="button" class="accent-dot" data-accent="#6ee7b7" title="Soft Mint (#6ee7b7)" aria-label="Soft Mint" style="--dot-color: #6ee7b7;"></button>
+            <button type="button" class="accent-dot" data-accent="#fda4af" title="Soft Rose (#fda4af)" aria-label="Soft Rose" style="--dot-color: #fda4af;"></button>
+            <button type="button" class="accent-dot" data-accent="#fde68a" title="Champagne Gold (#fde68a)" aria-label="Champagne Gold" style="--dot-color: #fde68a;"></button>
+          </div>
+
+          <label class="color-picker-wrap" title="Choose custom accent color">
+            <input type="color" id="accentColorPicker" value="#7dd3fc" aria-label="Custom accent color picker" />
+            <span class="picker-icon" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+          </label>
+        </div>
+      </section>
+
+      <!-- Section 3: Glass & Blur Controls -->
+      <section class="glass-card" aria-labelledby="opticsHeading">
+        <div class="section-header">
+          <h2 id="opticsHeading" class="section-title">Glass Optics</h2>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-label-row">
+            <label for="glassIntensitySlider">Surface Opacity</label>
+            <span class="slider-val" id="glassIntensityValue">22%</span>
+          </div>
+          <input type="range" id="glassIntensitySlider" min="14" max="88" step="1" value="22" />
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-label-row">
+            <label for="blurIntensitySlider">Backdrop Blur</label>
+            <span class="slider-val" id="blurIntensityValue">24px</span>
+          </div>
+          <input type="range" id="blurIntensitySlider" min="0" max="40" step="1" value="24" />
+        </div>
+      </section>
+
+      <!-- Section 4: Motion & Accessibility -->
+      <section class="glass-card" aria-labelledby="motionHeading">
+        <div class="section-header">
+          <h2 id="motionHeading" class="section-title">Motion &amp; Accessibility</h2>
+        </div>
+
+        <div class="toggle-row">
+          <div class="toggle-text">
+            <label for="animationsToggle" class="toggle-label">Smooth Microinteractions</label>
+            <span class="toggle-sub">Hover elevation, focus glow &amp; spring transitions</span>
+          </div>
+          <label class="switch switch-sm">
+            <input type="checkbox" id="animationsToggle" checked />
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <div class="toggle-text">
+            <label for="reducedMotionToggle" class="toggle-label">Reduced Motion Mode</label>
+            <span class="toggle-sub">Minimize movement across all pages</span>
+          </div>
+          <label class="switch switch-sm">
+            <input type="checkbox" id="reducedMotionToggle" />
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer Actions -->
+    <footer class="popup-footer">
+      <button type="button" class="btn-reset" id="resetBtn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M3 3v5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span id="resetBtnText">Reset to Defaults</span>
+      </button>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
