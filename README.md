@@ -21,6 +21,12 @@ A cinematic **Glassmorphism** redesign of [nyaa.si](https://nyaa.si/) for Chrome
 
 ---
 
+## 📸 Screenshots
+
+![Torrent list with Nyaa Glass](screenshots/home-list.png)
+
+![Torrent page with Nyaa Glass](screenshots/torrent-page.png)
+
 ## 🌟 Highlights
 
 - 🪟 **True Glassmorphism** — multi-stop gradient fills over smoked quartz, directional Fresnel rim lighting and specular highlights that simulate light refracting through precision-cut glass.
